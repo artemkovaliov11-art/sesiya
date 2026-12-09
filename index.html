@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Сесія">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сесія</title>
+<meta name="claude:search" content="Застосунок для підготовки до іспитів з фізики та вищої математики: теорія за темами, тести у форматі НМТ, задачі з числовою відповіддю, картки з формулами, пробний іспит на час, робота над помилками, пошук і відлік до іспитів. Темний мінімалістичний інтерфейс для телефона, схожий на флеш-картки та тренажер тестів.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Noto+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact, night mode
+   IDEA a black lecture notebook: ruled hairlines, formulas set in serif like a textbook
+   PICTURE the countdown to each exam in large light numerals, mastery drawn as fine rules
+   COLOUR near-black ground, graphite surfaces, white ink; soft green/red only for right/wrong
+   TYPE Onest (UI, numerals) + Noto Serif (formulas)
+   LAYOUT one 720px column; bottom tab bar on every width; phone first */
+:root{color-scheme:dark;--bg:#0a0a0b;--s1:#121214;--s2:#19191c;--ln:#232327;--ln2:#33333a;--ink:#ececee;--mu:#8e8e96;--mu2:#5f5f67;--ok:#9fd6b2;--okb:#14201a;--bad:#eb9b9b;--badb:#241515}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);overscroll-behavior-y:none}
+body{-webkit-user-select:none;user-select:none}.th,.qt,.fb,.card,textarea,input{-webkit-user-select:text;user-select:text}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:radial-gradient(90% 70% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(90% 70% at 50% 0%,#000 20%,transparent 75%)}
+.hero{position:relative;margin:-18px max(-18px,calc(-1*env(safe-area-inset-left,0px) - 18px)) 0;height:clamp(250px,58vw,330px);overflow:hidden;border-bottom:1px solid var(--ln)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,0) 40%,rgba(10,10,11,.92) 100%)}
+.hero .ht{position:absolute;left:22px;right:22px;bottom:20px;z-index:1}
+.hero h1{font-size:clamp(40px,11vw,58px);margin:0;font-weight:400;letter-spacing:-.035em}
+.hero .sub{color:var(--mu);font-size:14px;margin-top:4px}
+.hero .dt{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:22px;z-index:1;font-size:13px;color:var(--mu)}
+.sv .lnw{fill:none;stroke:#e9e9ec;stroke-width:1.4;stroke-linecap:round}
+.sv .ln2{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1}
+.sv .ln3{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1}
+.sv text{font-family:"Noto Serif",Georgia,serif;font-style:italic;fill:rgba(255,255,255,.42);font-size:15px}
+.sv .draw{stroke-dasharray:1600;stroke-dashoffset:1600;animation:dr 2.4s cubic-bezier(.4,0,.2,1) .15s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.sv .draw{animation:none;stroke-dashoffset:0}}
+.shead{position:relative;height:96px;margin:4px 0 8px;opacity:.9}
+.shead svg{width:100%;height:100%}
+body{background:radial-gradient(120% 60% at 50% -10%,#1a1a1f 0%,rgba(10,10,11,0) 60%),var(--bg);background-attachment:fixed;font:16px/1.55 Onest,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+#app{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,7vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:500;margin:6px 0 4px;text-wrap:balance}
+h2{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:34px 0 12px}
+h3{font-size:17px;font-weight:600;margin:26px 0 8px}
+p{margin:6px 0}
+.mu{color:var(--mu)}.sm{font-size:13px}.nw{white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.top .sp{flex:1}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mu)}
+.ib:hover{background:var(--s1);color:var(--ink)}
+.ib svg{width:22px;height:22px}
+.rule{height:1px;background:var(--ln);margin:18px 0}
+/* countdown */
+.cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0;border-top:1px solid var(--ln);align-items:end}
+.cd:last-of-type{border-bottom:1px solid var(--ln)}
+.cd .nm{font-size:19px;font-weight:500}
+.cd .big{font-size:clamp(52px,15vw,76px);font-weight:300;line-height:.9;letter-spacing:-.04em;text-align:right;font-variant-numeric:tabular-nums}
+.cd .big small{font-size:15px;letter-spacing:0;color:var(--mu);margin-left:6px;font-weight:400}
+.cd .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mu)}
+.bar{height:3px;background:var(--ln);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.cd .bar{grid-column:1/-1;margin-top:8px}
+/* grid of actions */
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.act{background:linear-gradient(180deg,#17171a,#101012);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:16px;padding:16px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:background .15s}
+.act:hover{background:linear-gradient(180deg,#1c1c20,#131315)}
+.act b{font-weight:500;font-size:16px}
+.act span{font-size:13px;color:var(--mu)}
+.act.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center}
+/* rows */
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--ln)}
+.row:hover .tt{color:#fff}
+.row .n{color:var(--mu2);font-variant-numeric:tabular-nums;font-size:14px}
+.row .tt{font-size:16px;line-height:1.35}
+.row .bar{margin-top:9px}
+.row .pc{text-align:right;font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums}
+.mod{font-size:13px;color:var(--mu);margin:30px 0 2px;display:flex;justify-content:space-between;gap:10px}
+/* segmented, chips */
+.seg{display:flex;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px;margin:16px 0}
+.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--mu);font-size:15px}
+.seg button.on{background:var(--s2);color:var(--ink);box-shadow:0 0 0 1px var(--ln2) inset}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:36px;padding:0 14px;border:1px solid var(--ln2);border-radius:18px;color:var(--mu);font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* theory */
+.th h3{margin-top:30px;font-weight:500;font-size:18px}
+.th ul{margin:6px 0;padding-left:1.1em}
+.th li{margin:5px 0}
+.th li::marker{color:var(--mu2)}
+.fm{font-family:"Noto Serif",Georgia,serif;font-size:16.5px;background:linear-gradient(180deg,#151518,#111113);border:1px solid var(--ln);border-radius:12px;padding:11px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 26px;line-height:1.5}
+.pit{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:11px 14px;margin:10px 0;font-size:15px}
+.pit::before{content:"Підводний камінь";display:block;font-size:12.5px;color:var(--bad);margin-bottom:3px}
+sub,sup{font-size:.72em;line-height:0}
+.vec{position:relative;display:inline-block}.vec::after{content:"→";position:absolute;left:50%;top:-.55em;transform:translateX(-50%);font-size:.62em;font-style:normal;line-height:1}
+/* buttons */
+.btn{min-height:50px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:500;font-size:16px;width:100%}
+.btn:disabled{opacity:.35;cursor:default}
+.btn2{min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--ln2);font-size:16px;width:100%}
+.btn2:hover{background:var(--s1)}
+.stack{display:grid;gap:10px;margin-top:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* quiz */
+.qh{display:flex;align-items:center;gap:8px}
+.qh .ctr{flex:1;text-align:center;font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums}
+.qprog{margin:6px 0 22px}
+.qtag{font-size:13px;color:var(--mu)}
+.qt{font-size:19px;line-height:1.45;margin:8px 0 22px;font-weight:400}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;text-align:left;padding:14px;border:1px solid var(--ln2);border-radius:14px;min-height:54px;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--mu2)}
+.opt .l{color:var(--mu2);font-size:14px;padding-top:1px}
+.opt.sel{border-color:var(--ink);background:var(--s1)}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+.opt.dim{opacity:.45}
+.numf{display:flex;gap:10px;align-items:center}
+.numf input{flex:1;min-height:54px;font:inherit;font-size:20px;background:var(--s1);color:var(--ink);border:1px solid var(--ln2);border-radius:14px;padding:0 16px;font-variant-numeric:tabular-nums}
+.numf input.ok{border-color:var(--ok)}.numf input.bad{border-color:var(--bad)}
+.numf .u{color:var(--mu);font-size:16px;white-space:nowrap}
+.fb{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--s1);border:1px solid var(--ln)}
+.fb .h{font-weight:500;margin-bottom:4px}
+.fb .h.ok{color:var(--ok)}.fb .h.bad{color:var(--bad)}
+.qnav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:22px}
+.star{color:var(--mu2)}.star.on{color:var(--ink)}
+.timer{font-variant-numeric:tabular-nums;font-size:15px}
+.timer.low{color:var(--bad)}
+/* cards */
+.card{min-height:min(52vh,360px);border:1px solid var(--ln2);border-radius:22px;background:linear-gradient(160deg,#18181c,#0f0f11);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;width:100%;gap:14px;position:relative}
+.card .side{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mu2)}
+.card .f{font-size:21px;line-height:1.35}
+.card .b{font-family:"Noto Serif",Georgia,serif;font-size:19px;line-height:1.55}
+.card.back{background:linear-gradient(160deg,#1f1f24,#141417)}
+/* result */
+.score{font-size:clamp(64px,20vw,104px);font-weight:300;letter-spacing:-.04em;line-height:.95;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.score small{font-size:.32em;color:var(--mu);letter-spacing:0}
+.rv{padding:16px 0;border-bottom:1px solid var(--ln)}
+.rv .a{font-size:14px;margin-top:6px}
+.rv .a .ok{color:var(--ok)}.rv .a .bad{color:var(--bad)}
+/* search */
+.sbox{width:100%;min-height:52px;font:inherit;font-size:17px;background:var(--s1);color:var(--ink);border:1px solid var(--ln2);border-radius:14px;padding:0 16px;margin:12px 0}
+.hit{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--ln)}
+.hit .k{font-size:12.5px;color:var(--mu)}
+.hit mark{background:none;color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* formula sheet */
+.fs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4px 18px;padding:11px 0;border-bottom:1px solid var(--ln)}
+.fs .v{font-family:"Noto Serif",Georgia,serif}
+@media(max-width:520px){.fs{grid-template-columns:minmax(0,1fr)}.fs .k2{color:var(--mu);font-size:14px}}
+/* activity */
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:56px;margin-top:10px}
+.days i{display:block;background:var(--ln2);border-radius:2px;min-height:2px}
+.days i.t{background:var(--ink)}
+/* dots */
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--ln2)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}.dots i.bad{background:var(--bad);border-color:var(--bad)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;z-index:30;padding:16px}
+.sheet{background:var(--s1);border:1px solid var(--ln2);border-radius:20px;padding:22px;max-width:520px;width:100%;margin-bottom:env(safe-area-inset-bottom,0px)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,11,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu2);font-size:11.5px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--ink)}
+.empty{padding:40px 0;color:var(--mu);text-align:center}
+.fade{animation:fd .22s ease-out}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><h1>Сесія</h1><p class="mu">Завантаження…</p></div>
+<nav id="nav"><div>
+<button data-a="tab" data-x="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>Головна</button>
+<button data-a="tab" data-x="f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></svg>Фізика</button>
+<button data-a="tab" data-x="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 4.5c-2.6-.6-3.6 1-4 3.5l-1.6 9c-.4 2.3-1.5 3.5-3.9 2.8"/><path d="M8 10h8"/></svg>Вишмат</button>
+<button data-a="tab" data-x="mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Помилки</button>
+<button data-a="tab" data-x="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Пошук</button>
+</div></nav>
+<script>
+window.TOPICS=[];function T(id,subj,mod,title,th,fc,qs){TOPICS.push({id,subj,mod,title,th,fc,qs})}
+T('p01','f','Механіка','Кінематика поступального і обертового руху',`
+# Основні величини
+- <span class="vec">r</span>(t) — радіус-вектор; <span class="vec">v</span> = d<span class="vec">r</span>/dt; <span class="vec">a</span> = d<span class="vec">v</span>/dt. Шлях s ≥ |Δ<span class="vec">r</span>| (рівність лише для прямолінійного руху в один бік).
+= v = v₀ + at;   x = x₀ + v₀t + at²/2;   v² − v₀² = 2as
+- Середня шляхова швидкість ⟨v⟩ = s/t — це не середнє арифметичне швидкостей.
+# Криволінійний рух
+= <span class="vec">a</span> = <span class="vec">a</span><sub>τ</sub> + <span class="vec">a</span><sub>n</sub>;   a<sub>τ</sub> = dv/dt;   a<sub>n</sub> = v²/R;   a = √(a<sub>τ</sub>² + a<sub>n</sub>²)
+- a<sub>τ</sub> змінює модуль швидкості, a<sub>n</sub> — лише напрям.
+# Обертальний рух
+= ω = dφ/dt;   ε = dω/dt;   ω = 2π/T = 2πn
+= v = ωR;   a<sub>τ</sub> = εR;   a<sub>n</sub> = ω²R;   <span class="vec">v</span> = [<span class="vec">ω</span>, <span class="vec">r</span>]
+= ω = ω₀ + εt;   φ = ω₀t + εt²/2;   N = φ/2π
+- <span class="vec">ω</span> і <span class="vec">ε</span> — аксіальні вектори вздовж осі (правий гвинт). При сповільненні <span class="vec">ε</span> протилежний <span class="vec">ω</span>.
+# Кидок під кутом
+= L = v₀² sin2α / g;   H = v₀² sin²α / (2g);   t = 2v₀ sinα / g
+! У верхній точці v = v₀cosα ≠ 0, а прискорення = g (не нуль!).
+! Рівномірний рух по колу — рух з прискоренням: a<sub>n</sub> ≠ 0.
+! Порядок у [<span class="vec">ω</span>, <span class="vec">r</span>] важливий: [<span class="vec">r</span>, <span class="vec">ω</span>] дає протилежний напрям.
+`,[
+['a<sub>n</sub> і a<sub>τ</sub>','a<sub>n</sub> = v²/R = ω²R (змінює напрям);  a<sub>τ</sub> = dv/dt = εR (змінює модуль)'],
+['Зв\'язок v і ω','v = ωR;  <span class="vec">v</span> = [<span class="vec">ω</span>, <span class="vec">r</span>]'],
+['Рівнозмінне обертання','ω = ω₀ + εt;  φ = ω₀t + εt²/2;  ω² − ω₀² = 2εφ'],
+['Дальність польоту під кутом α','L = v₀² sin2α / g, максимум при 45°'],
+['Середня швидкість на двох рівних половинах шляху','⟨v⟩ = 2v₁v₂/(v₁+v₂) — середнє гармонічне'],
+['Кількість обертів','N = φ/2π;  при рівносповільненому до зупинки N = n₀t/2']
+],[
+['Тіло рухається по колу зі сталою за модулем швидкістю. Його прискорення:',['напрямлене до центра кола','дорівнює нулю','напрямлене по дотичній','напрямлене від центра'],'Модуль сталий → a<sub>τ</sub> = 0, але напрям змінюється → a<sub>n</sub> = v²/R до центра. «Нуль» — типова пастка: швидкість як вектор змінюється.'],
+['Точка рухається за законом x = 3 + 2t − t² (м). Через скільки секунд вона зупиниться?',1,'с','v = dx/dt = 2 − 2t = 0 → t = 1 с.'],
+['Колесо радіусом 0,5 м обертається з ω = 4 рад/с. Нормальне прискорення точки ободу?',8,'м/с²','a<sub>n</sub> = ω²R = 16·0,5 = 8 м/с².'],
+['Кут повороту φ = 2t³ (рад). Кутове прискорення при t = 1 с:',['12 рад/с²','6 рад/с²','2 рад/с²','24 рад/с²'],'ω = 6t², ε = 12t = 12. 6 — це ω, а не ε; 24 — зайве множення.'],
+['Тіло кинули горизонтально зі швидкістю 10 м/с з висоти 20 м (g = 10 м/с²). Дальність польоту?',20,'м','t = √(2h/g) = 2 с; L = v₀t = 20 м. Горизонтальна швидкість не змінюється.'],
+['Велосипедист проїхав половину шляху зі швидкістю 10 км/год, другу половину — 30 км/год. Середня швидкість:',['15 км/год','20 км/год','17,5 км/год','12 км/год'],'⟨v⟩ = 2v₁v₂/(v₁+v₂) = 600/40 = 15. 20 — середнє арифметичне, яке справедливе лише для рівних проміжків ЧАСУ.'],
+['Що змінює тангенціальне прискорення?',['модуль швидкості','напрям швидкості','радіус кривини','кутову швидкість при рівномірному обертанні'],'a<sub>τ</sub> = dv/dt — відповідає за модуль; напрям змінює a<sub>n</sub>.'],
+['Маховик, що мав частоту 10 об/с, рівносповільнено зупинився за 5 с. Скільки обертів він зробив?',25,'об','N = n₀t/2 = 10·5/2 = 25 (середня частота 5 об/с за 5 с).'],
+['Правильний векторний зв\'язок лінійної і кутової швидкості:',['<span class="vec">v</span> = [<span class="vec">ω</span>, <span class="vec">r</span>]','<span class="vec">v</span> = [<span class="vec">r</span>, <span class="vec">ω</span>]','<span class="vec">v</span> = (<span class="vec">ω</span>·<span class="vec">r</span>)','<span class="vec">v</span> = <span class="vec">ω</span>/<span class="vec">r</span>'],'Векторний добуток антикомутативний: [<span class="vec">r</span>, <span class="vec">ω</span>] дає протилежний напрям. Скалярний добуток дає число, а не вектор.'],
+['Тіло кинуте під кутом α до горизонту. У верхній точці траєкторії:',['v = v₀cosα, a = g','v = 0, a = g','v = 0, a = 0','v = v₀cosα, a = 0'],'Горизонтальна складова зберігається, тож v ≠ 0. Прискорення завжди g — на тіло діє сила тяжіння.'],
+['Точка рухається по колу R = 2 м, шлях s = t² (м). Повне прискорення при t = 2 с?',8.25,'м/с²','v = 2t = 4, a<sub>τ</sub> = 2, a<sub>n</sub> = 16/2 = 8; a = √(4 + 64) ≈ 8,25.'],
+['Під яким кутом до горизонту слід кинути тіло для максимальної дальності (без опору повітря)?',['45°','30°','60°','90°'],'L ∝ sin2α, максимум при 2α = 90°. Кути 30° і 60° дають однакову, але меншу дальність.']
+]);
+
+T('p02','f','Механіка','Динаміка поступального та обертального руху',`
+# Закони Ньютона
+- I: існують інерціальні системи відліку. II: <span class="vec">F</span> = d<span class="vec">p</span>/dt (= m<span class="vec">a</span> при m = const). III: <span class="vec">F</span>₁₂ = −<span class="vec">F</span>₂₁ — прикладені до різних тіл, тому не компенсуються.
+= <span class="vec">p</span> = m<span class="vec">v</span>;   F·Δt = Δp (імпульс сили)
+- Закон збереження імпульсу: у замкненій системі Σ<span class="vec">p</span> = const. Працює і в проекції на вісь, де зовнішні сили = 0.
+# Робота та енергія
+= A = ∫<span class="vec">F</span>·d<span class="vec">r</span> = Fs·cosα;   N = dA/dt = <span class="vec">F</span>·<span class="vec">v</span>
+= E<sub>k</sub> = mv²/2;   E<sub>p</sub> = mgh;   E<sub>пр</sub> = kx²/2;   A = ΔE<sub>k</sub>
+- Абсолютно непружний удар: зберігається лише p; v = (m₁v₁ + m₂v₂)/(m₁ + m₂), частина E<sub>k</sub> → тепло.
+- Пружний удар: зберігаються p і E<sub>k</sub>. Центральний з нерухомою кулею тієї ж маси — обмін швидкостями.
+# Обертання твердого тіла
+= <span class="vec">M</span> = [<span class="vec">r</span>, <span class="vec">F</span>];   M = Fl (l — плече)
+= I = Σmᵢrᵢ²;   Штейнер: I = I<sub>c</sub> + md²
+- Кільце mR²; диск/циліндр ½mR²; куля ⅖mR²; стрижень: відносно центра ml²/12, відносно кінця ml²/3.
+= M = Iε;   L = Iω;   d<span class="vec">L</span>/dt = <span class="vec">M</span>
+= E<sub>оберт</sub> = Iω²/2;   кочення: E = mv²/2 + I<sub>c</sub>ω²/2
+- ЗЗМІ: якщо Σ<span class="vec">M</span><sub>зовн</sub> = 0, то Iω = const (фігурист притискає руки → I↓, ω↑).
+# Гіроскоп
+- Швидко обертове тіло під дією моменту сили не падає, а прецесує: d<span class="vec">L</span> ∥ <span class="vec">M</span>, тобто вісь рухається перпендикулярно до сили.
+! Енергія обертання при зміні I не зберігається: E = L²/2I. Фігурист виконує роботу руками.
+! Штейнер — лише від осі через центр мас, а не від довільної осі.
+`,[
+['Другий закон Ньютона (загальний вигляд)','<span class="vec">F</span> = d<span class="vec">p</span>/dt'],
+['Теорема Штейнера','I = I<sub>c</sub> + md², I<sub>c</sub> — відносно паралельної осі через центр мас'],
+['Моменти інерції','кільце mR²; диск ½mR²; куля ⅖mR²; стрижень (центр) ml²/12, (кінець) ml²/3'],
+['Основне рівняння динаміки обертання','M = Iε;  d<span class="vec">L</span>/dt = <span class="vec">M</span>'],
+['Енергія кочення','E = mv²/2 + Iω²/2;  для диска = ¾mv², для кулі = 0,7mv²'],
+['Непружний удар','v = (m₁v₁ + m₂v₂)/(m₁ + m₂); E<sub>k</sub> не зберігається']
+],[
+['Сили з третього закону Ньютона не компенсують одна одну, тому що:',['прикладені до різних тіл','різні за модулем','напрямлені в один бік','діють лише в інерціальних системах'],'Компенсуватися можуть лише сили, прикладені до одного тіла. За III законом вони рівні й протилежні, але до різних тіл.'],
+['Куля масою 10 г, що летить зі швидкістю 400 м/с, застрягає в бруску масою 2 кг на гладкій поверхні. Швидкість бруска з кулею?',1.99,'м/с','Непружний удар: v = 0,01·400/2,01 ≈ 1,99 м/с. Енергію тут застосовувати не можна — вона йде на тепло.'],
+['Момент інерції суцільного диска відносно осі, що проходить через край перпендикулярно до площини:',['3/2·mR²','½mR²','mR²','2mR²'],'Штейнер: ½mR² + mR² = 3/2·mR². ½mR² — відносно центра, забуто зсув осі.'],
+['Фігуристка притиснула руки, і момент інерції зменшився вдвічі. Кінетична енергія обертання:',['збільшиться вдвічі','не зміниться','збільшиться в 4 рази','зменшиться вдвічі'],'Зберігається L = Iω, тож E = L²/2I зростає вдвічі. Енергія не зберігається — м\'язи виконують роботу. «В 4 рази» — якби ω зросла вдвічі при сталому I.'],
+['Диск масою 2 кг і радіусом 0,1 м обертається під дією моменту сили 0,05 Н·м. Кутове прискорення?',5,'рад/с²','I = ½·2·0,01 = 0,01 кг·м²; ε = M/I = 5 рад/с².'],
+['Куля, диск і обруч однакових m і R скочуються без ковзання з однієї похилої. Хто першим унизу?',['куля','диск','обруч','одночасно'],'Чим менша частка енергії йде в обертання (менше I/mR²), тим більша v. Куля: 0,4; диск: 0,5; обруч: 1. Маса і радіус значення не мають.'],
+['Тіло масою 2 кг рушає з місця під дією сили 10 Н. Кінетична енергія через 3 с?',225,'Дж','a = 5 м/с², v = 15 м/с, E = 2·225/2 = 225 Дж.'],
+['Пружне центральне зіткнення двох однакових куль, одна нерухома. Після удару:',['кулі обмінюються швидкостями','обидві рухаються з v/2','перша відскакує назад з v','обидві зупиняються'],'З p і E<sub>k</sub>: v₁\' = 0, v₂\' = v. Варіант v/2 — це непружний удар (енергія втрачається).'],
+['Одиниця моменту імпульсу в СІ:',['кг·м²/с','кг·м/с','Н·м','кг·м²/с²'],'L = Iω: кг·м² · рад/с. Н·м = кг·м²/с² — це момент сили. кг·м/с — імпульс.'],
+['Гіроскопічний ефект полягає в тому, що вісь гіроскопа під дією моменту сили:',['прецесує перпендикулярно до прикладеної сили','повертається в напрямку сили','зупиняє обертання','залишається абсолютно нерухомою'],'d<span class="vec">L</span> = <span class="vec">M</span>dt, а <span class="vec">M</span> ⟂ <span class="vec">F</span> — тож кінець <span class="vec">L</span> зміщується перпендикулярно до сили.'],
+['Тонкий стрижень довжиною 1 м і масою 3 кг. Момент інерції відносно осі через кінець?',1,'кг·м²','I = ml²/3 = 3·1/3 = 1 кг·м². Або Штейнер: ml²/12 + m(l/2)².'],
+['Ліфт рухається вгору з прискоренням a. Вага тіла масою m:',['m(g + a)','m(g − a)','mg','ma'],'N − mg = ma → N = m(g + a). Вага зменшується лише при прискоренні вниз.']
+]);
+
+T('p03','f','Механіка','Статика в будівництві',`
+# Умови рівноваги
+= Σ<span class="vec">F</span> = 0 (поступальна);   Σ<span class="vec">M</span> = 0 відносно будь-якої осі (обертальна)
+- Вісь моментів обирай у точці, де прикладено невідомі сили — вони випадуть з рівняння.
+- Стійка рівновага — мінімум E<sub>p</sub> (центр мас найнижче); нестійка — максимум; байдужа — E<sub>p</sub> = const.
+# Сили
+- Тяжіння mg; реакція опори N ⟂ поверхні; тертя ковзання F = μN (не залежить від площі контакту); тертя спокою 0 ≤ F ≤ μN.
+- Сила інерції <span class="vec">F</span><sub>і</sub> = −m<span class="vec">a</span> — фіктивна, вводиться лише в неінерціальній СВ.
+- На похилій тіло спочиває, якщо tgα ≤ μ.
+# Деформації
+= Гук: F = kx;   σ = F/S = Eε,   ε = Δl/l₀
+- E — модуль Юнга (Па); сталь ≈ 2·10¹¹ Па. Жорсткість стрижня k = ES/l₀.
+= Послідовно: 1/k = 1/k₁ + 1/k₂;   паралельно: k = k₁ + k₂
+= Енергія деформації W = kx²/2;   об\'ємна густина w = σε/2 = Eε²/2
+! Закон Гука діє лише до межі пропорційності. σ<sub>м</sub> — межа міцності (руйнування).
+! Пружини: послідовне з\'єднання як конденсатори послідовно (обернені величини), а не як резистори.
+`,[
+['Умови рівноваги тіла','Σ<span class="vec">F</span> = 0 і Σ<span class="vec">M</span> = 0'],
+['Закон Гука (напруги)','σ = Eε, σ = F/S, ε = Δl/l₀'],
+['Жорсткість стрижня','k = ES/l₀'],
+['Пружини послідовно / паралельно','1/k = 1/k₁ + 1/k₂ / k = k₁ + k₂'],
+['Умова спокою на похилій','tgα ≤ μ'],
+['Густина енергії деформації','w = σε/2 = Eε²/2']
+],[
+['Балка завдовжки 4 м масою 100 кг лежить на опорах на кінцях. На відстані 1 м від лівої опори — вантаж 200 кг. Реакція лівої опори (g = 10 м/с²)?',2000,'Н','Моменти відносно правої опори: N<sub>Л</sub>·4 = 1000·2 + 2000·3 → N<sub>Л</sub> = 2000 Н. Права: 3000 − 2000 = 1000 Н.'],
+['Від чого НЕ залежить сила тертя ковзання?',['від площі контакту','від сили нормального тиску','від матеріалів поверхонь','від стану поверхонь'],'F = μN — площа не входить. μ залежить від матеріалів і обробки поверхонь.'],
+['Сталевий дріт довжиною 2 м і перерізом 1 мм² розтягують силою 200 Н (E = 2·10¹¹ Па). Видовження?',2,'мм','Δl = Fl/(ES) = 400/(2·10¹¹·10⁻⁶) = 0,002 м = 2 мм.'],
+['Дві однакові пружини жорсткістю k з\'єднали послідовно. Загальна жорсткість:',['k/2','2k','k','k²'],'1/k<sub>заг</sub> = 1/k + 1/k = 2/k. Послідовне з\'єднання пружин «м\'якше».'],
+['Мінімальний коефіцієнт тертя, щоб брусок спочивав на похилій 30°:',['≈ 0,58','0,5','≈ 0,87','1'],'μ ≥ tg30° ≈ 0,577. 0,5 = sin30°, 0,87 = cos30° — плутанина функцій.'],
+['Стійка рівновага відповідає:',['мінімуму потенціальної енергії','максимуму потенціальної енергії','нульовій кінетичній енергії','максимуму сили реакції'],'При малому відхиленні від мінімуму E<sub>p</sub> виникає сила, що повертає назад.'],
+['Важіль: сила 50 Н на плечі 0,6 м врівноважує вантаж на плечі 0,2 м. Вага вантажу?',150,'Н','F₁l₁ = F₂l₂ → F₂ = 50·0,6/0,2 = 150 Н.'],
+['Сила інерції:',['фіктивна сила, вводиться лише в неінерціальних системах','діє на тіло в будь-якій системі відліку','є силою взаємодії тіл','завжди дорівнює mg'],'Для неї немає тіла-джерела, тож немає пари за III законом. В інерціальній СВ її немає.'],
+['Відносне видовження сталі 0,001 (E = 2·10¹¹ Па). Механічна напруга:',['2·10⁸ Па','2·10¹⁴ Па','2·10⁵ Па','2·10¹¹ Па'],'σ = Eε = 2·10¹¹ · 10⁻³ = 2·10⁸ Па. Множте, а не діліть.'],
+['Довжину стрижня збільшили вдвічі, діаметр теж удвічі. Жорсткість:',['збільшиться вдвічі','не зміниться','зменшиться вдвічі','збільшиться в 4 рази'],'k = ES/l: S ∝ d² → ×4, l ×2 → k ×2. Пастка: забути, що площа ∝ d².'],
+['Механічна напруга вимірюється в:',['Па','Н','Н·м','безрозмірна'],'σ = F/S → Н/м² = Па. Безрозмірна — відносна деформація ε.']
+]);
+
+T('p04','f','Механіка','Аеро- та гідродинаміка',`
+# Гідростатика
+= p = ρgh;   Паскаль: тиск передається в усіх напрямках однаково
+= Гідравлічний прес: F₁/S₁ = F₂/S₂
+= Архімед: F<sub>A</sub> = ρ<sub>рід</sub>·g·V<sub>зан</sub>
+- Сполучені посудини: однорідна рідина — рівні рівні; різні рідини — h₁/h₂ = ρ₂/ρ₁.
+- Тіло плаває: ρ<sub>т</sub>/ρ<sub>р</sub> = V<sub>зан</sub>/V.
+# Ідеальна рідина
+= Нерозривність: S₁v₁ = S₂v₂ (Q = Sv = const)
+= Бернуллі: p + ρv²/2 + ρgh = const
+- Де швидкість більша — статичний тиск менший (пульверизатор, підйомна сила крила, «притягування» суден).
+= Торрічеллі: v = √(2gh)
+# В\'язка рідина
+= Ньютон: F = ηS·|dv/dz|
+= Пуазейль: Q = πR⁴Δp/(8ηl)
+= Стокс: F = 6πηrv
+- Re = ρvd/η: малі — ламінарна течія, великі (труба: > ~2300) — турбулентна.
+- Метод Стокса (лаба): усталена швидкість кульки: mg = F<sub>A</sub> + 6πηrv → η = 2r²g(ρ<sub>к</sub> − ρ<sub>р</sub>)/(9v). Отже v ∝ r².
+! У Пуазейлі R⁴: радіус удвічі менший → витрата в 16 разів менша.
+! F<sub>A</sub> залежить від густини рідини і зануреного об\'єму, а не від густини тіла.
+`,[
+['Рівняння нерозривності','S₁v₁ = S₂v₂'],
+['Рівняння Бернуллі','p + ρv²/2 + ρgh = const'],
+['Формула Пуазейля','Q = πR⁴Δp/(8ηl)'],
+['Формула Стокса','F = 6πηrv'],
+['Число Рейнольдса','Re = ρvd/η; ламінарна → турбулентна при Re ≈ 2300 (труба)'],
+['Формула Торрічеллі','v = √(2gh)']
+],[
+['Труба звужується з діаметра 10 см до 5 см. Швидкість у широкій частині 2 м/с. У вузькій?',8,'м/с','S ∝ d², площа зменшилась у 4 рази → v зросла в 4 рази: 8 м/с. Відповідь «4» — забули квадрат.'],
+['Радіус капіляра зменшили вдвічі при тому ж перепаді тиску. Об\'ємна витрата:',['зменшиться в 16 разів','зменшиться в 4 рази','зменшиться вдвічі','зменшиться у 8 разів'],'Q ∝ R⁴ (Пуазейль). Інтуїція «∝ площі» дає 4 — неправильно для в\'язкої течії.'],
+['Гідростатичний тиск на глибині 10 м у воді (без атмосферного, g = 9,8 м/с²)?',98,'кПа','p = ρgh = 1000·9,8·10 = 98 000 Па = 98 кПа.'],
+['Чому два судна, що йдуть паралельно поруч, притягуються?',['між ними швидкість потоку більша, тиск менший','через гравітаційне притягання','через силу Архімеда','через в\'язке тертя'],'Бернуллі: між корпусами вода тече швидше → тиск нижчий, ніж ззовні.'],
+['Вода витікає з отвору на 5 м нижче рівня (g = 10 м/с²). Швидкість витікання?',10,'м/с','Торрічеллі: v = √(2gh) = √100 = 10 м/с.'],
+['Сила опору Стокса пропорційна:',['радіусу і швидкості (першим степеням)','квадрату швидкості','квадрату радіуса','площі поперечного перерізу'],'F = 6πηrv — лінійна залежність, справедлива при малих Re. ∝ v² — це турбулентний опір.'],
+['Гідравлічний прес: S₂/S₁ = 50, F₁ = 100 Н. Сила F₂:',['5000 Н','2 Н','100 Н','50 Н'],'Тиск однаковий: F₂ = F₁·S₂/S₁ = 5000 Н. Виграш у силі = програш у переміщенні.'],
+['Тіло плаває у воді, занурене на ¾ об\'єму. Його густина:',['750 кг/м³','1333 кг/м³','250 кг/м³','1000 кг/м³'],'ρ<sub>т</sub> = ρ<sub>в</sub>·V<sub>зан</sub>/V = 750. 1333 — перевернуте відношення, таке тіло б потонуло.'],
+['Число Рейнольдса характеризує:',['характер течії: ламінарна чи турбулентна','в\'язкість рідини','швидкість звуку в рідині','тиск у трубі'],'Re — відношення інерційних сил до в\'язких; безрозмірне.'],
+['Радіус кульки в методі Стокса збільшили вдвічі. Усталена швидкість падіння:',['збільшиться в 4 рази','збільшиться вдвічі','збільшиться у 8 разів','не зміниться'],'mg − F<sub>A</sub> ∝ r³, опір ∝ rv → v ∝ r². «8» — забули, що опір теж росте з r.'],
+['Брусок об\'ємом 0,002 м³ повністю занурений у воду (g = 10 м/с²). Сила Архімеда?',20,'Н','F = 1000·10·0,002 = 20 Н.']
+]);
+
+T('p05','f','Електрика','Електростатика',`
+# Заряд і закон Кулона
+- Заряд квантований (e = 1,6·10⁻¹⁹ Кл) і зберігається в замкненій системі.
+= F = k|q₁q₂|/(εr²),   k = 1/(4πε₀) = 9·10⁹ Н·м²/Кл²
+# Поле і потенціал
+= <span class="vec">E</span> = <span class="vec">F</span>/q;   точковий заряд: E = kq/r²,   φ = kq/r
+- Суперпозиція: <span class="vec">E</span> = Σ<span class="vec">E</span>ᵢ (векторно!), φ = Σφᵢ (скалярно).
+= A₁₂ = q(φ₁ − φ₂);   <span class="vec">E</span> = −grad φ;   однорідне поле: E = U/d
+# Теорема Остроградського-Гаусса
+= Φ<sub>E</sub> = ∮<span class="vec">E</span>·d<span class="vec">S</span> = Σq<sub>всер</sub>/ε₀
+- Нескінченна площина: E = σ/(2ε₀). Дві різнойменні площини: E = σ/ε₀ між ними, 0 зовні.
+- Нитка: E = λ/(2πε₀r) (∝ 1/r). Сфера R: всередині E = 0, зовні як точковий заряд.
+- Рівномірно заряджена куля: всередині E = kqr/R³ (лінійно росте).
+! Потік через замкнену поверхню залежить лише від заряду всередині — не від форми поверхні й не від зарядів ззовні.
+! Еквіпотенціальні поверхні ⟂ силовим лініям; робота вздовж них = 0.
+! Центр квадрата з однаковими зарядами: E = 0, але φ ≠ 0.
+`,[
+['Закон Кулона','F = k|q₁q₂|/(εr²), k = 9·10⁹'],
+['Теорема Гаусса','∮<span class="vec">E</span>·d<span class="vec">S</span> = Σq/ε₀'],
+['Поле площини / конденсатора','σ/(2ε₀) / σ/ε₀'],
+['Поле нитки','E = λ/(2πε₀r)'],
+['Зв\'язок E і φ','<span class="vec">E</span> = −grad φ;  однорідне: E = U/d'],
+['Робота поля','A = q(φ₁ − φ₂)']
+],[
+['Відстань між зарядами збільшили втричі. Сила взаємодії:',['зменшиться в 9 разів','зменшиться в 3 рази','зменшиться в 6 разів','не зміниться'],'F ∝ 1/r² → 3² = 9.'],
+['Два заряди по 1 мкКл на відстані 0,3 м у вакуумі. Сила взаємодії?',0.1,'Н','F = 9·10⁹·10⁻¹²/0,09 = 0,1 Н.'],
+['Радіус сфери навколо заряду q подвоїли. Потік напруженості крізь неї:',['не зміниться','збільшиться в 4 рази','зменшиться в 4 рази','збільшиться вдвічі'],'Φ = q/ε₀ — від радіуса не залежить: E ↓ у 4 рази, площа ↑ у 4 рази.'],
+['Напруженість поля всередині рівномірно зарядженої тонкої сфери:',['дорівнює нулю','максимальна в центрі','як у точкового заряду','зростає до поверхні'],'Гаусс: всередині заряду немає → потік 0, а через симетрію E = 0.'],
+['Напруженість поля нескінченної рівномірно зарядженої площини від відстані:',['не залежить','∝ 1/r²','∝ 1/r','∝ r'],'E = σ/(2ε₀) — поле однорідне. 1/r — для нитки, 1/r² — для точки.'],
+['Заряд 2 нКл переміщують між точками з різницею потенціалів 100 В. Робота поля?',0.2,'мкДж','A = qU = 2·10⁻⁹·100 = 2·10⁻⁷ Дж = 0,2 мкДж.'],
+['У вершинах квадрата — чотири однакові заряди q. Для центра квадрата правильно:',['E = 0, φ ≠ 0','E = 0, φ = 0','E ≠ 0, φ = 0','E ≠ 0, φ ≠ 0'],'Вектори E попарно гасяться, а потенціали — скаляри одного знаку — додаються: φ = 4kq/r.'],
+['Вектор напруженості напрямлений:',['у бік спадання потенціалу','у бік зростання потенціалу','вздовж еквіпотенціалі','завжди до заряду'],'<span class="vec">E</span> = −grad φ, а градієнт показує зростання.'],
+['Однорідне поле між пластинами: U = 200 В, d = 4 мм. Напруженість?',50,'кВ/м','E = U/d = 200/0,004 = 50 000 В/м = 50 кВ/м.'],
+['Замкнена поверхня охоплює заряди +3q і −q; заряд +5q — ззовні. Потік E:',['2q/ε₀','7q/ε₀','4q/ε₀','3q/ε₀'],'Враховуються лише внутрішні заряди: 3q − q = 2q. Зовнішній +5q змінює поле, але не сумарний потік.'],
+['Напруженість поля нескінченної зарядженої нитки спадає як:',['1/r','1/r²','1/r³','не залежить від r'],'Гаусс для циліндра: E·2πrl = λl/ε₀ → E ∝ 1/r.']
+]);
+
+T('p06','f','Електрика','Провідник в електричному полі',`
+# Провідник у рівновазі
+- E всередині = 0; надлишковий заряд — лише на поверхні; поверхня еквіпотенціальна.
+= Біля поверхні: E = σ/(εε₀), напрямлене ⟂ поверхні
+- Заряд скупчується на вістрях (більша кривина → більша σ): коронний розряд, громовідвід.
+- Електростатичний захист (клітка Фарадея): у порожнині провідника E = 0.
+# Ємність
+= C = q/φ;   куля: C = 4πεε₀R
+= Плоский: C = εε₀S/d;   сферичний: C = 4πεε₀R₁R₂/(R₂ − R₁);   циліндричний: C = 2πεε₀l/ln(R₂/R₁)
+= Паралельно: C = ΣCᵢ (спільна U);   послідовно: 1/C = Σ1/Cᵢ (спільний q)
+# Енергія
+= W = qU/2 = CU²/2 = q²/(2C)
+= w = εε₀E²/2 (Дж/м³)
+! Від\'єднаний від джерела: q = const → користуйся W = q²/2C. Підключений: U = const → W = CU²/2.
+! 1 Ф — величезна ємність: куля розміром із Землю має ≈ 0,7 мФ.
+`,[
+['Ємність плоского конденсатора','C = εε₀S/d'],
+['Ємність кулі','C = 4πεε₀R'],
+['Енергія конденсатора','W = CU²/2 = q²/2C = qU/2'],
+['Густина енергії поля','w = εε₀E²/2'],
+['З\'єднання конденсаторів','паралельно C = ΣCᵢ; послідовно 1/C = Σ1/Cᵢ'],
+['Поле біля провідника','E = σ/(εε₀)']
+],[
+['Конденсатор зарядили і від\'єднали від джерела, потім відстань між пластинами збільшили вдвічі. Енергія:',['збільшиться вдвічі','зменшиться вдвічі','не зміниться','збільшиться в 4 рази'],'q = const, C ↓ вдвічі, W = q²/2C ↑ вдвічі. Роботу виконує той, хто розсуває пластини.'],
+['Те саме, але конденсатор залишається підключеним до джерела. Енергія:',['зменшиться вдвічі','збільшиться вдвічі','не зміниться','зменшиться в 4 рази'],'U = const, W = CU²/2, C ↓ вдвічі → W ↓ вдвічі.'],
+['Три конденсатори по 6 мкФ з\'єднали послідовно. Загальна ємність?',2,'мкФ','1/C = 3/6 → C = 2 мкФ.'],
+['C = 10 мкФ, U = 100 В. Енергія конденсатора?',0.05,'Дж','W = CU²/2 = 10⁻⁵·10⁴/2 = 0,05 Дж.'],
+['Де поверхнева густина заряду на провіднику найбільша?',['на вістрях','на плоских ділянках','в увігнутих місцях','однакова скрізь'],'Потенціал однаковий, а на малому радіусі кривини потрібна більша σ.'],
+['Поле в порожнині замкненого незарядженого провідника, що в зовнішньому полі:',['нуль','як зовнішнє','подвоєне','спрямоване до стінок'],'Індуковані заряди повністю екранують порожнину — клітка Фарадея.'],
+['Ємність ізольованої кулі радіусом 9 см у вакуумі?',10,'пФ','C = R/k = 0,09/9·10⁹ = 10⁻¹¹ Ф = 10 пФ.'],
+['Між пластинами від\'єднаного конденсатора вставили діелектрик з ε = 2. Напруга:',['зменшиться вдвічі','збільшиться вдвічі','не зміниться','зменшиться в 4 рази'],'q = const, C ↑ вдвічі → U = q/C ↓ вдвічі.'],
+['Об\'ємна густина енергії електричного поля пропорційна:',['E²','E','1/E','√E'],'w = εε₀E²/2.'],
+['Конденсатори 2 мкФ і 3 мкФ паралельно під\'єднані до 10 В. Заряд на 3 мкФ?',30,'мкКл','При паралельному з\'єднанні U однакова: q = 3·10 = 30 мкКл.']
+]);
+
+T('p07','f','Електрика','Електричне поле в діелектрику',`
+# Поляризація
+- Зв\'язані заряди не можуть покинути молекулу; поле їх зміщує → поляризація.
+- Електронна (неполярні молекули), орієнтаційна (полярні, слабшає з ростом T), іонна (кристали).
+= <span class="vec">P</span> = æε₀<span class="vec">E</span> (поляризованість, Кл/м²);   ε = 1 + æ
+= <span class="vec">D</span> = ε₀<span class="vec">E</span> + <span class="vec">P</span> = εε₀<span class="vec">E</span>
+= Гаусс для D: ∮<span class="vec">D</span>·d<span class="vec">S</span> = Σq<sub>вільн</sub>
+- Поле в однорідному діелектрику послаблюється в ε разів: E = E₀/ε.
+# Межа двох діелектриків
+= E<sub>1τ</sub> = E<sub>2τ</sub>;   D<sub>1n</sub> = D<sub>2n</sub> (без вільних зарядів)
+= tgα₁/tgα₂ = ε₁/ε₂ (заломлення силових ліній)
+# Особливі діелектрики
+- Сегнетоелектрики: ε ~ 10³–10⁴, нелінійна P(E), гістерезис, домени; вище точки Кюрі — звичайний діелектрик. BaTiO₃.
+- П\'єзоефект: деформація → поляризація (прямий); поле → деформація (обернений). Кварц: запальнички, датчики тиску.
+! D визначають лише вільні заряди, E — усі (вільні + зв\'язані). На межі D<sub>n</sub> неперервна, E<sub>n</sub> стрибає.
+`,[
+['Вектор електричного зміщення','<span class="vec">D</span> = εε₀<span class="vec">E</span> = ε₀<span class="vec">E</span> + <span class="vec">P</span>'],
+['Зв\'язок ε і æ','ε = 1 + æ'],
+['Умови на межі','E<sub>τ</sub> неперервна; D<sub>n</sub> неперервна'],
+['Заломлення ліній','tgα₁/tgα₂ = ε₁/ε₂'],
+['Сегнетоелектрики','величезна ε, гістерезис, домени, точка Кюрі'],
+['П\'єзоефект','деформація ↔ поляризація (кварц)']
+],[
+['Потік вектора D через замкнену поверхню визначається:',['лише вільними зарядами всередині','лише зв\'язаними зарядами','усіма зарядами','зарядами поза поверхнею'],'Саме для цього введено D: зв\'язані заряди «сховані» в P.'],
+['На межі двох діелектриків без вільних зарядів неперервні:',['тангенціальна E і нормальна D','нормальна E і тангенціальна D','обидві компоненти E','обидві компоненти D'],'E<sub>τ</sub> — з потенціальності поля; D<sub>n</sub> — з теореми Гаусса.'],
+['Орієнтаційна поляризація з ростом температури:',['послаблюється','посилюється','не змінюється','спершу росте, потім спадає'],'Тепловий рух дезорієнтує диполі (закон Ланжевена-Дебая: ∝ 1/T).'],
+['Діелектрична сприйнятливість æ = 3. Проникність ε?',4,'','ε = 1 + æ = 4.'],
+['Вище точки Кюрі сегнетоелектрик:',['втрачає спонтанну поляризацію і домени','стає провідником','стає надпровідником','набуває ε = 1'],'Він стає звичайним (параелектричним) діелектриком.'],
+['П\'єзоелектричний ефект — це:',['поява поляризації при механічній деформації','нагрівання діелектрика полем','пробій діелектрика','поворот площини поляризації світла'],'Прямий п\'єзоефект — основа п\'єзозапальничок і датчиків.'],
+['Плоский повітряний конденсатор має 5 пФ. Простір заповнили слюдою (ε = 7). Ємність?',35,'пФ','C ∝ ε: 5·7 = 35 пФ.'],
+['Одиниця поляризованості P:',['Кл/м²','В/м','Кл·м','Ф/м'],'P — дипольний момент одиниці об\'єму: Кл·м/м³ = Кл/м², як σ.'],
+['Силова лінія E переходить з ε₁ = 1 у ε₂ = 2. Кут з нормаллю в другому середовищі:',['збільшиться','зменшиться','не зміниться','стане нульовим'],'tgα₂ = (ε₂/ε₁)·tgα₁ = 2tgα₁ — лінії «притискаються» до межі в середовищі з більшою ε.'],
+['Заряд у воді (ε = 81) порівняно з вакуумом на тій самій відстані створює поле:',['у 81 раз слабше','у 9 разів слабше','у 81 раз сильніше','таке саме'],'E = E₀/ε — зв\'язані заряди частково екранують.']
+]);
+
+T('p08','f','Електрика','Електричний струм',`
+# Постійний струм
+= I = dq/dt;   j = I/S = nev
+- Умови існування: вільні носії + поле (сторонні сили в джерелі).
+= ЕРС ℰ = A<sub>стор</sub>/q;   напруга U₁₂ = φ₁ − φ₂ + ℰ₁₂
+= Ом: I = U/R;   повне коло: I = ℰ/(R + r);   диференційна форма: <span class="vec">j</span> = σ<span class="vec">E</span>
+= R = ρl/S;   ρ = ρ₀(1 + αt) — метали (ρ ↑ з T); напівпровідники — ρ ↓
+= Джоуль-Ленц: Q = I²Rt;   диференційна: w = jE = σE²
+- Коротке замикання: I = ℰ/r. Максимальна корисна потужність при R = r (ККД 50%).
+# Правила Кірхгофа
+- I: ΣI у вузлі = 0 (збереження заряду). Рівнянь — (вузлів − 1).
+- II: у контурі ΣIR = Σℰ (знаки — за напрямом обходу). Рівнянь — кількість незалежних контурів.
+# Змінний струм
+= X<sub>L</sub> = ωL;   X<sub>C</sub> = 1/(ωC);   Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²)
+= I<sub>д</sub> = I₀/√2;   P = U<sub>д</sub>I<sub>д</sub>cosφ;   tgφ = (X<sub>L</sub> − X<sub>C</sub>)/R
+! Від\'ємний струм у розв\'язку Кірхгофа — він просто тече проти обраного напряму.
+! Розтягнутий дріт: l ↑ і S ↓ одночасно (об\'єм сталий) → R ∝ l².
+`,[
+['Закон Ома для повного кола','I = ℰ/(R + r)'],
+['Закон Ома (диф.)','<span class="vec">j</span> = σ<span class="vec">E</span>'],
+['Джоуль-Ленц','Q = I²Rt; w = σE²'],
+['Правила Кірхгофа','ΣI = 0 у вузлі; ΣIR = Σℰ у контурі'],
+['Імпеданс RLC','Z = √(R² + (ωL − 1/ωC)²)'],
+['Діючі значення','I<sub>д</sub> = I₀/√2, U<sub>д</sub> = U₀/√2']
+],[
+['ℰ = 12 В, r = 1 Ом, R = 5 Ом. Сила струму?',2,'А','I = ℰ/(R + r) = 12/6 = 2 А.'],
+['Корисна потужність у зовнішньому колі максимальна при:',['R = r','R = 0','R → ∞','R = 2r'],'P = ℰ²R/(R + r)², максимум при R = r. При цьому ККД лише 50%.'],
+['Дріт рівномірно розтягнули вдвічі (об\'єм сталий). Опір:',['збільшиться в 4 рази','збільшиться вдвічі','не зміниться','зменшиться вдвічі'],'l ×2, S ÷2 → R = ρl/S ×4. «Вдвічі» — забули зміну перерізу.'],
+['Резистори 6 Ом і 3 Ом з\'єднані паралельно. Загальний опір?',2,'Ом','R = 6·3/9 = 2 Ом — менший за найменший.'],
+['Перше правило Кірхгофа — наслідок:',['закону збереження заряду','закону збереження енергії','закону Ома','закону Джоуля-Ленца'],'Заряд у вузлі не накопичується. Друге правило — наслідок потенціальності поля (енергія).'],
+['Опір напівпровідника з ростом температури:',['зменшується','збільшується','не змінюється','спершу росте'],'Різко зростає концентрація носіїв ∝ e<sup>−E<sub>g</sub>/2kT</sup>. У металів — навпаки.'],
+['Амплітуда напруги 311 В. Діюче значення?',220,'В','U<sub>д</sub> = U₀/√2 = 311/1,414 ≈ 220 В.'],
+['Індуктивний опір котушки L = 0,1 Гн при частоті 50 Гц?',31.4,'Ом','X<sub>L</sub> = 2πνL = 2·3,14·50·0,1 = 31,4 Ом.'],
+['Закон Ома в диференційній формі:',['<span class="vec">j</span> = σ<span class="vec">E</span>','<span class="vec">j</span> = <span class="vec">E</span>/σ','I = U/R','j = nev'],'σ — питома провідність = 1/ρ. j = nev — визначення густини, а не закон Ома.'],
+['Струм короткого замикання джерела з ℰ = 1,5 В і r = 0,5 Ом?',3,'А','I = ℰ/r = 3 А.'],
+['Через резистор 10 Ом тече струм 2 А протягом 1 хв. Виділена теплота?',2400,'Дж','Q = I²Rt = 4·10·60 = 2400 Дж.'],
+['Конденсатор у колі змінного струму: зі збільшенням частоти його опір:',['зменшується','збільшується','не змінюється','стає нескінченним'],'X<sub>C</sub> = 1/(ωC). Для постійного струму (ω = 0) — нескінченний.']
+]);
+
+T('p09','f','Коливання і хвилі','Гармонічні коливання',`
+# Рівняння та характеристики
+= x = A·cos(ω₀t + φ₀);   ẍ + ω₀²x = 0
+= v<sub>max</sub> = Aω₀;   a<sub>max</sub> = Aω₀²;   a = −ω₀²x
+= T = 2π/ω₀;   ν = 1/T
+= E = kA²/2 = mω₀²A²/2 = const
+- E<sub>k</sub> і E<sub>p</sub> коливаються з частотою 2ω₀ (двічі за період максимальні).
+- Векторна діаграма: коливання — проекція вектора довжиною A, що обертається з ω₀.
+# Додавання коливань
+= Однаково напрямлені, одна частота: A² = A₁² + A₂² + 2A₁A₂cosΔφ
+- Δφ = 0 → A₁ + A₂;  Δφ = π → |A₁ − A₂|;  Δφ = π/2 → √(A₁² + A₂²).
+= Биття (близькі частоти): ν<sub>б</sub> = |ν₁ − ν₂|
+- Взаємно перпендикулярні, однакова частота → еліпс; Δφ = π/2 і A₁ = A₂ → коло; Δφ = 0 або π → відрізок. Кратні частоти — фігури Ліссажу.
+# У будівництві
+- Складання коливань від кількох джерел (машини, вітер) може дати биття — періодичне наростання амплітуди конструкції.
+! Між x і v зсув фаз π/2, між x і a — π.
+! Період гармонічних коливань не залежить від амплітуди.
+`,[
+['Рівняння гармонічних коливань','ẍ + ω₀²x = 0;  x = A cos(ω₀t + φ₀)'],
+['Максимальні v і a','v<sub>max</sub> = Aω₀; a<sub>max</sub> = Aω₀²'],
+['Повна енергія','E = kA²/2 = mω₀²A²/2'],
+['Амплітуда суми двох коливань','A² = A₁² + A₂² + 2A₁A₂cosΔφ'],
+['Частота биття','ν<sub>б</sub> = |ν₁ − ν₂|']
+],[
+['x = 0,05·cos(4πt) (м). Максимальна швидкість?',0.628,'м/с','v<sub>max</sub> = Aω = 0,05·4π ≈ 0,628 м/с.'],
+['Скільки разів за період кінетична енергія досягає максимуму?',['2','1','4','0,5'],'E<sub>k</sub> ∝ sin² — частота 2ω. Максимум при кожному проходженні рівноваги.'],
+['Додають коливання з A₁ = 3 і A₂ = 4 та зсувом фаз π/2. Результуюча амплітуда?',5,'','A = √(9 + 16) = 5. «7» — було б при Δφ = 0.'],
+['Два камертони: 440 Гц і 444 Гц. Частота биття:',['4 Гц','2 Гц','442 Гц','884 Гц'],'ν<sub>б</sub> = |ν₁ − ν₂| = 4 Гц. 442 — частота самого «гудіння».'],
+['Зсув фаз між зміщенням і прискоренням:',['π','π/2','0','π/4'],'a = −ω²x — протифаза. π/2 — між x і v.'],
+['Перпендикулярні коливання з однаковими частотами та амплітудами, Δφ = π/2. Траєкторія:',['коло','відрізок','еліпс, витягнутий під 45°','вісімка'],'x = A cos ωt, y = A sin ωt → x² + y² = A².'],
+['Пружинний маятник: k = 100 Н/м, A = 0,1 м. Повна енергія?',0.5,'Дж','E = kA²/2 = 100·0,01/2 = 0,5 Дж.'],
+['Амплітуду коливань подвоїли. Енергія і період:',['E ×4, T не зміниться','E ×2, T ×2','E ×4, T ×2','E ×2, T не зміниться'],'E ∝ A², а T = 2π/ω₀ від амплітуди не залежить.'],
+['Рівняння ẍ + 9x = 0. Період коливань:',['≈ 2,09 с','≈ 0,70 с','9 с','3 с'],'ω₀ = 3 рад/с, T = 2π/3 ≈ 2,09 с. 3 — це ω₀, а не T.'],
+['У точці x = A/2 яка частка повної енергії є кінетичною?',0.75,'','E<sub>p</sub> = k(A/2)²/2 = E/4 → E<sub>k</sub> = 3E/4 = 0,75.']
+]);
+
+T('p10','f','Коливання і хвилі','Загасаючі і вимушені коливання',`
+# Загасаючі коливання
+= ẍ + 2βẋ + ω₀²x = 0;   β = r/(2m) (мех.),   β = R/(2L) (ел.)
+= x = A₀e<sup>−βt</sup>cos(ωt + φ),   ω = √(ω₀² − β²)
+= λ = ln(A(t)/A(t + T)) = βT;   τ = 1/β (A ↓ в e разів)
+= Добротність Q = π/λ ≈ ω₀/(2β) = π·N<sub>e</sub>
+- N<sub>e</sub> — кількість коливань, за які A ↓ в e разів: λ = 1/N<sub>e</sub>.
+- β ≥ ω₀ — аперіодичний процес (коливань немає).
+# Вимушені коливання
+= ẍ + 2βẋ + ω₀²x = f₀cos Ωt;   A = f₀/√((ω₀² − Ω²)² + 4β²Ω²)
+= Резонанс: Ω<sub>рез</sub> = √(ω₀² − 2β²)
+- Зі збільшенням β резонансний пік нижчий, ширший і зсувається вліво.
+- Фаза відставання від сили: 0 → π/2 (на резонансі) → π.
+- Параметричний резонанс: періодична зміна параметра (довжина маятника, гойдалка) з частотою ≈ 2ω₀.
+# Електричний резонанс
+- Послідовний RLC — резонанс напруг при ω = 1/√(LC): X<sub>L</sub> = X<sub>C</sub>, Z = R, U<sub>L</sub> = U<sub>C</sub> можуть бути ≫ U.
+- Паралельний LC — резонанс струмів: струм у підвідних дротах мінімальний, усередині контуру — великий.
+! Резонанс конструкцій (мости, обладнання на перекриттях) — небезпека; тому потрібне демпфування.
+`,[
+['Рівняння загасаючих коливань','ẍ + 2βẋ + ω₀²x = 0'],
+['Частота загасаючих коливань','ω = √(ω₀² − β²) < ω₀'],
+['Логарифмічний декремент','λ = βT = 1/N<sub>e</sub>'],
+['Добротність','Q = π/λ ≈ ω₀/2β'],
+['Резонансна частота','Ω<sub>рез</sub> = √(ω₀² − 2β²)'],
+['Резонанс напруг / струмів','послідовний RLC / паралельний LC; ω = 1/√(LC)']
+],[
+['Резонанс напруг виникає в:',['послідовному RLC-колі','паралельному LC-колі','колі лише з резистором','колі постійного струму'],'Послідовне з\'єднання: X<sub>L</sub> і X<sub>C</sub> компенсуються, Z = R мінімальний, струм максимальний.'],
+['Логарифмічний декремент 0,02. Добротність?',157,'','Q = π/λ = 3,14/0,02 ≈ 157.'],
+['Частота загасаючих коливань порівняно з власною:',['менша','більша','така сама','удвічі більша'],'ω = √(ω₀² − β²) < ω₀ — тертя «сповільнює» коливання.'],
+['За час релаксації τ = 1/β амплітуда зменшується в:',['e разів','2 рази','10 разів','e² разів'],'A = A₀e<sup>−βt</sup>, при t = 1/β → A₀/e. Енергія при цьому ↓ в e².'],
+['Якщо β ≥ ω₀, система:',['повертається аперіодично, без коливань','коливається з частотою β','резонує','коливається незагасаючи'],'ω = √(ω₀² − β²) стає уявною — коливань немає.'],
+['Зі збільшенням згасання резонансна крива:',['нижча, ширша, пік зсувається до менших частот','вища і вужча','не змінюється','зсувається до більших частот'],'Ω<sub>рез</sub> = √(ω₀² − 2β²) зменшується, A<sub>max</sub> ∝ 1/β.'],
+['Амплітуда зменшилась у e разів за 10 повних коливань. Логарифмічний декремент?',0.1,'','λ = 1/N<sub>e</sub> = 0,1.'],
+['Зсув фаз між зміщенням і вимушувальною силою на резонансі (мале згасання):',['π/2','0','π','π/4'],'На резонансі сила синфазна зі швидкістю, а зміщення відстає на π/2.'],
+['Параметричний резонанс збуджується зміною параметра з частотою:',['≈ 2ω₀','ω₀/2','ω₀','будь-якою'],'Як на гойдалці: присідати двічі за період.'],
+['L = 0,1 Гн, C = 10 мкФ. Резонансна циклічна частота?',1000,'рад/с','ω = 1/√(LC) = 1/√(10⁻⁶) = 1000 рад/с.']
+]);
+
+T('p11','f','Коливання і хвилі','Маятники. Коливальні контури',`
+# Маятники
+= Пружинний: T = 2π√(m/k)
+= Математичний: T = 2π√(l/g) (малі кути, ≲ 10°)
+= Фізичний: T = 2π√(I/(mgd));   зведена довжина l<sub>зв</sub> = I/(md)
+- d — відстань від осі до центра мас.
+# Коливальний контур
+= Томсон: T = 2π√(LC);   q = q₀cos ω₀t
+= W = q²/(2C) + LI²/2 = const
+- Через T/4 від максимуму заряду вся енергія — у магнітному полі котушки.
+# Електромеханічні аналогії
+- x ↔ q;  v ↔ I;  m ↔ L;  k ↔ 1/C;  опір r ↔ R;  kx²/2 ↔ q²/2C.
+# Лаба: маятник Обербека
+- Хрестовина з тягарцями; I визначають з M = Iε, ε = a/r, де a = 2h/t² — прискорення вантажу.
+- Тягарці далі від осі → I ↑ → при тому ж вантажі a ↓.
+! T математичного маятника не залежить від маси й малої амплітуди; T пружинного не залежить від g.
+! Ліфт з прискоренням угору: g<sub>еф</sub> = g + a → T математичного ↓, пружинного — без змін.
+`,[
+['Період пружинного маятника','T = 2π√(m/k)'],
+['Період математичного маятника','T = 2π√(l/g)'],
+['Період фізичного маятника','T = 2π√(I/(mgd)), l<sub>зв</sub> = I/(md)'],
+['Формула Томсона','T = 2π√(LC)'],
+['Аналоги в LC-контурі','m ↔ L, k ↔ 1/C, x ↔ q, v ↔ I']
+],[
+['Математичний маятник довжиною 1 м (g = 9,8 м/с²). Період?',2.01,'с','T = 2π√(1/9,8) ≈ 2,01 с.'],
+['Масу тягарця пружинного маятника збільшили в 4 рази. Період:',['збільшиться вдвічі','збільшиться в 4 рази','не зміниться','зменшиться вдвічі'],'T ∝ √m. «Не зміниться» — це про математичний маятник.'],
+['Математичний маятник перенесли на Місяць (g у 6 разів менша). Період:',['збільшиться в √6 разів','збільшиться в 6 разів','зменшиться в √6 разів','не зміниться'],'T ∝ 1/√g.'],
+['Однорідний стрижень 1,2 м коливається навколо осі через кінець. Зведена довжина?',0.8,'м','I = ml²/3, d = l/2 → l<sub>зв</sub> = 2l/3 = 0,8 м.'],
+['L = 1 мГн, C = 1 мкФ. Частота ν власних коливань контуру?',5.03,'кГц','ω = 1/√(10⁻⁹) ≈ 31 623 рад/с, ν = ω/2π ≈ 5,03 кГц.'],
+['Аналог маси в коливальному контурі:',['індуктивність L','ємність C','опір R','заряд q'],'L — «інертність» струму. Жорсткість k ↔ 1/C.'],
+['Пружинний маятник у ліфті, що рухається з прискоренням. Період:',['не зміниться','зменшиться','збільшиться','залежить від напрямку'],'T = 2π√(m/k) — g не входить; змінюється лише положення рівноваги.'],
+['Ємність конденсатора контуру збільшили в 4 рази. Період:',['збільшиться вдвічі','збільшиться в 4 рази','зменшиться вдвічі','не зміниться'],'T ∝ √C.'],
+['Через T/4 після моменту максимального заряду конденсатора енергія контуру:',['повністю в магнітному полі котушки','повністю в конденсаторі','порівну розподілена','дорівнює нулю'],'q = 0, струм максимальний.'],
+['Маятник Обербека: тягарці відсунули від осі, вантаж той самий. Прискорення вантажу:',['зменшиться','збільшиться','не зміниться','стане нулем'],'I ↑ → ε = M/I ↓ → a = εr ↓.']
+]);
+
+T('p12','f','Коливання і хвилі','Механічні та електромагнітні хвилі',`
+# Біжуча хвиля
+= ξ(x,t) = A·cos(ωt − kx);   k = 2π/λ;   v = λν = ω/k
+- Поздовжні — стиск/розрідження, в усіх середовищах. Поперечні — лише в твердих тілах (потрібна пружність форми) і на поверхні рідини.
+= Швидкість: струна v = √(F/μ);   поздовжня в стрижні v = √(E/ρ);   газ v = √(γRT/M)
+= Сферична хвиля: A ∝ 1/r, I ∝ 1/r²
+# Енергія
+= w = ρA²ω²/2 (середня);   вектор Умова <span class="vec">j</span> = w·<span class="vec">v</span>;   інтенсивність I = ⟨w⟩v
+# Стоячі хвилі
+- Відстань між сусідніми вузлами (пучностями) — λ/2; енергію не переносять.
+# Електромагнітні хвилі
+- Поперечні: <span class="vec">E</span> ⟂ <span class="vec">B</span> ⟂ <span class="vec">v</span>, E і B у фазі; E = cB.
+= c = 1/√(ε₀μ₀);   у середовищі v = c/√(εμ) = c/n
+= Вектор Пойнтінга <span class="vec">S</span> = [<span class="vec">E</span>, <span class="vec">H</span>] — густина потоку енергії
+! При переході в інше середовище частота не змінюється — змінюються v і λ.
+`,[
+['Рівняння біжучої хвилі','ξ = A cos(ωt − kx), k = 2π/λ'],
+['Зв\'язок v, λ, ν','v = λν = ω/k'],
+['Швидкість хвилі в струні','v = √(F/μ), μ — лінійна густина'],
+['Вектор Умова / Пойнтінга','<span class="vec">j</span> = w<span class="vec">v</span> / <span class="vec">S</span> = [<span class="vec">E</span>, <span class="vec">H</span>]'],
+['Швидкість світла','c = 1/√(ε₀μ₀); v = c/n'],
+['Стояча хвиля','вузли через λ/2, енергію не переносить']
+],[
+['Звук частотою 500 Гц, v = 340 м/с. Довжина хвилі?',0.68,'м','λ = v/ν = 0,68 м.'],
+['Поперечні механічні хвилі можуть поширюватися:',['лише в твердих тілах (і по поверхні рідини)','в будь-яких середовищах','лише в газах','у вакуумі'],'Потрібна пружність зсуву, якої в об\'ємі рідини і газу немає.'],
+['Звук переходить з повітря у воду. Що не змінюється?',['частота','швидкість','довжина хвилі','амплітуда'],'Частоту задає джерело. У воді v ≈ 1480 м/с, тож λ зростає.'],
+['Інтенсивність сферичної хвилі на вдвічі більшій відстані (без поглинання):',['зменшиться в 4 рази','зменшиться вдвічі','не зміниться','зменшиться в 8 разів'],'Енергія розподіляється на площу 4πr². Амплітуда ↓ вдвічі.'],
+['Відстань між сусідніми вузлами стоячої хвилі:',['λ/2','λ','λ/4','2λ'],'λ/4 — між вузлом і сусідньою пучністю.'],
+['Хвиля ξ = 0,01·cos(600t − 2x). Швидкість поширення?',300,'м/с','v = ω/k = 600/2 = 300 м/с.'],
+['В електромагнітній хвилі вектори E і B:',['взаємно перпендикулярні, коливаються синфазно','паралельні, у фазі','перпендикулярні, зсув π/2','паралельні, у протифазі'],'У біжучій ЕМ хвилі у вакуумі E = cB у кожен момент.'],
+['Швидкість світла в склі з n = 1,5?',2,'×10⁸ м/с','v = c/n = 3·10⁸/1,5 = 2·10⁸ м/с.'],
+['Силу натягу струни збільшили в 4 рази. Швидкість хвилі:',['збільшиться вдвічі','збільшиться в 4 рази','не зміниться','збільшиться в 16 разів'],'v = √(F/μ).'],
+['Вектор Пойнтінга — це:',['густина потоку енергії ЕМ хвилі','імпульс фотона','напруженість поля','поляризація хвилі'],'<span class="vec">S</span> = [<span class="vec">E</span>, <span class="vec">H</span>], Вт/м². Для механічних хвиль аналог — вектор Умова.']
+]);
+
+T('p13','f','Оптика і кванти','Хвильова оптика. Інтерференція',`
+# Умови інтерференції
+- Хвилі мають бути когерентні: однакова частота і стала різниця фаз. Природні джерела некогерентні → поділяють один пучок (Юнг, дзеркала Френеля, тонкі плівки).
+= Оптична різниця ходу Δ = n₂l₂ − n₁l₁
+= max: Δ = mλ;   min: Δ = (2m + 1)λ/2
+# Схема Юнга
+= x<sub>max</sub> = mLλ/d;   ширина смуги Δx = Lλ/d
+# Тонкі плівки
+= Відбите світло: Δ = 2d√(n² − sin²i) ± λ/2
+- ±λ/2 — втрата півхвилі при відбитті від оптично густішого середовища.
+= Кільця Ньютона (відбите, темні): r<sub>m</sub> = √(mRλ)
+- Просвітлення оптики: плівка товщиною d = λ/(4n), n<sub>пл</sub> ≈ √n<sub>скла</sub> — відбите світло гаситься.
+# Багатопроменева інтерференція, інтерферометри
+- Багато когерентних пучків (гратка) → вузькі яскраві максимуми.
+- Майкельсон: зсув дзеркала на λ/2 → зсув картини на одну смугу; вимір довжин з точністю ~λ.
+! Центр кілець Ньютона у відбитому світлі — темний (Δ = λ/2), у прохідному — світлий.
+! У середовищі λ<sub>n</sub> = λ/n — смуги вужчають.
+`,[
+['Умови max / min','Δ = mλ / Δ = (2m + 1)λ/2'],
+['Ширина смуги у схемі Юнга','Δx = Lλ/d'],
+['Тонка плівка (відбите)','Δ = 2d√(n² − sin²i) ± λ/2'],
+['Радіуси темних кілець Ньютона','r<sub>m</sub> = √(mRλ)'],
+['Просвітлююча плівка','d = λ/(4n)']
+],[
+['Умова інтерференційного мінімуму:',['Δ = (2m + 1)λ/2','Δ = mλ','Δ = mλ/2','Δ = (2m + 1)λ'],'Хвилі в протифазі: різниця ходу — непарне число півхвиль.'],
+['Схема Юнга: d = 0,5 мм, L = 1 м, λ = 500 нм. Ширина смуги?',1,'мм','Δx = Lλ/d = 1·5·10⁻⁷/5·10⁻⁴ = 10⁻³ м.'],
+['Центр кілець Ньютона у відбитому світлі:',['темний','світлий','кольоровий','залежить від R'],'Товщина ≈ 0, але є втрата λ/2 при відбитті від скла → мінімум.'],
+['Просвітлююча плівка n = 1,25, λ = 550 нм. Мінімальна товщина?',110,'нм','d = λ/(4n) = 550/5 = 110 нм.'],
+['Установку Юнга занурили у воду. Інтерференційні смуги:',['звузяться','розширяться','не зміняться','зникнуть'],'λ у воді = λ/n, Δx ∝ λ.'],
+['Чому дві лампочки не дають інтерференційної картини?',['вони некогерентні','занадто яскраві','різні за потужністю','світло поперечне'],'Фази атомних випромінювачів змінюються хаотично (~10⁻⁸ с).'],
+['Радіус темних кілець Ньютона залежить від номера m як:',['√m','m','m²','1/m'],'r = √(mRλ) — кільця згущуються до країв.'],
+['Різниця ходу 1,5 мкм, λ = 600 нм. У точці спостерігається:',['мінімум','максимум','проміжна інтенсивність','максимум 3-го порядку'],'Δ/λ = 2,5 — напівціле число → мінімум.'],
+['Втрата півхвилі відбувається при відбитті:',['від оптично густішого середовища','від оптично рідшого середовища','при будь-якому відбитті','лише від металу'],'Як хвиля на шнурі із закріпленим кінцем.'],
+['Дзеркало інтерферометра Майкельсона зсунули на λ/2. Картина зсунеться на:',['одну смугу','дві смуги','половину смуги','не зсунеться'],'Промінь проходить шлях двічі: Δ змінюється на 2·λ/2 = λ.']
+]);
+
+T('p14','f','Оптика і кванти','Принцип Гюйгенса-Френеля. Дифракція і поляризація',`
+# Принцип
+- Кожна точка фронту — вторинне когерентне джерело; результат — інтерференція вторинних хвиль.
+# Зони Френеля
+= r<sub>m</sub> = √(m·ab·λ/(a + b));   плоска хвиля: r<sub>m</sub> = √(mbλ)
+- Отвір відкриває парне число зон → у центрі мінімум; непарне → максимум.
+- Круглий диск: у центрі тіні завжди світла пляма (Пуассона).
+# Щілина і гратка
+= Щілина, мінімуми: b·sinφ = mλ (m ≠ 0)
+= Гратка, головні максимуми: d·sinφ = mλ;   d = 1/N₀;   m<sub>max</sub> < d/λ
+= Роздільна здатність R = λ/Δλ = mN
+- Біле світло: гратка відхиляє червоне сильніше (λ більша) — навпаки до призми.
+= Вульф-Брегг: 2d·sinθ = mλ (θ — кут ковзання!)
+# Поляризація
+= Малюс: I = I₀cos²α;   природне через поляризатор → I₀/2
+= Брюстер: tgα<sub>Б</sub> = n₂/n₁;   α<sub>Б</sub> + β = 90°
+- При α<sub>Б</sub> відбитий промінь повністю поляризований (⟂ площині падіння).
+- Подвійне променезаломлення (ісландський шпат): звичайний (o) і незвичайний (e) промені, поляризовані взаємно ⟂.
+! Щілина: mλ — мінімум; гратка: mλ — максимум. Класична пастка.
+! Якщо d/λ ціле — цей порядок під 90° не спостерігається.
+`,[
+['Мінімуми щілини','b sinφ = mλ'],
+['Максимуми гратки','d sinφ = mλ'],
+['Формула Вульфа-Брегга','2d sinθ = mλ, θ — кут ковзання'],
+['Закон Малюса','I = I₀cos²α'],
+['Закон Брюстера','tgα<sub>Б</sub> = n₂/n₁'],
+['Радіус зони Френеля (плоска хвиля)','r<sub>m</sub> = √(mbλ)']
+],[
+['Гратка 500 штрихів/мм, λ = 500 нм. Найбільший порядок спектра, що спостерігається?',3,'','d = 2 мкм, d/λ = 4. Порядок 4 відповідав би sinφ = 1 (φ = 90°) — він не спостерігається. Отже 3.'],
+['Отвір відкриває дві зони Френеля. У центрі картини:',['мінімум (майже темно)','максимум','інтенсивність як без перешкоди','пляма Пуассона'],'Сусідні зони гасять одна одну.'],
+['Кут Брюстера для скла з n = 1,73 (з повітря)?',60,'°','tgα = 1,73 → α = 60°.'],
+['Природне світло проходить через два поляризатори з кутом 60° між осями. Яка частка I₀ проходить?',0.125,'','I = (I₀/2)·cos²60° = I₀/2·1/4 = I₀/8.'],
+['Умова дифракційного мінімуму для щілини:',['b sinφ = mλ','b sinφ = (2m + 1)λ/2','d sinφ = mλ','2b sinφ = mλ'],'Для щілини mλ — мінімум (зони попарно гасяться).'],
+['Пляма Пуассона — це:',['світла пляма в центрі тіні від диска','темна пляма в центрі отвору','центральний максимум гратки','відблиск під кутом Брюстера'],'Вторинні хвилі від краю диска приходять у центр в однаковій фазі.'],
+['Гратка з d = 2 мкм дає максимум 1-го порядку під кутом 15°. Довжина хвилі?',518,'нм','λ = d sin15° = 2000·0,2588 ≈ 518 нм.'],
+['Біле світло падає на гратку. Найсильніше відхиляються промені:',['червоні','фіолетові','зелені','усі однаково'],'sinφ ∝ λ. У призмі навпаки — фіолетові (дисперсія n).'],
+['Відбитий під кутом Брюстера промінь:',['повністю лінійно поляризований','неполяризований','поляризований по колу','відсутній'],'Коливання вектора E у відбитому — лише ⟂ площині падіння.'],
+['Роздільна здатність гратки залежить від:',['кількості штрихів і порядку спектра','лише від періоду','лише від λ','від ширини щілин'],'R = mN.'],
+['Брегг: d = 0,28 нм, θ = 30°, m = 1. Довжина хвилі рентгенівського випромінювання?',0.28,'нм','λ = 2d sinθ = 2·0,28·0,5 = 0,28 нм.']
+]);
+
+T('p15','f','Оптика і кванти','Квантова оптика',`
+# Теплове випромінювання
+- Кірхгоф: r<sub>λ</sub>/a<sub>λ</sub> — універсальна функція для всіх тіл; АЧТ: a = 1.
+= Стефан-Больцман: R = σT⁴,   σ = 5,67·10⁻⁸ Вт/(м²·К⁴)
+= Він: λ<sub>max</sub> = b/T,   b = 2,9·10⁻³ м·К
+- Класика (Релей-Джинс) → «ультрафіолетова катастрофа». Планк: енергія випромінюється порціями.
+= ε = hν = hc/λ;   h = 6,63·10⁻³⁴ Дж·с;   hc ≈ 1240 еВ·нм
+# Фотоефект
+= Ейнштейн: hν = A<sub>вих</sub> + mv²<sub>max</sub>/2;   eU<sub>з</sub> = mv²<sub>max</sub>/2
+= Червона межа: ν₀ = A/h,   λ₀ = hc/A
+- Кількість фотоелектронів (струм насичення) ∝ інтенсивності; максимальна E<sub>k</sub> залежить лише від частоти.
+# Фотон
+= p = h/λ = hν/c;   маса спокою 0
+= Комптон: Δλ = λ<sub>C</sub>(1 − cosθ),   λ<sub>C</sub> = h/(m<sub>e</sub>c) = 2,43 пм
+- Комптон-ефект — пружне зіткнення фотона з вільним електроном; помітний для рентгену і γ (λ ~ λ<sub>C</sub>).
+! Подвоєння інтенсивності не змінює U<sub>з</sub>. Подвоєння частоти збільшує E<sub>k</sub> більш ніж удвічі (через A).
+`,[
+['Закон Стефана-Больцмана','R = σT⁴'],
+['Закон зміщення Віна','λ<sub>max</sub> = b/T, b = 2,9·10⁻³ м·К'],
+['Рівняння Ейнштейна','hν = A + mv²/2'],
+['Червона межа','λ₀ = hc/A'],
+['Імпульс фотона','p = h/λ'],
+['Ефект Комптона','Δλ = λ<sub>C</sub>(1 − cosθ), λ<sub>C</sub> = 2,43 пм'],
+['Швидкий перерахунок','E(еВ) = 1240/λ(нм)']
+],[
+['Температура АЧТ зросла вдвічі. Енергетична світність:',['збільшиться в 16 разів','збільшиться вдвічі','збільшиться в 4 рази','збільшиться у 8 разів'],'R ∝ T⁴ → 2⁴ = 16.'],
+['λ<sub>max</sub> випромінювання Сонця (T = 5800 К)?',500,'нм','λ = 2,9·10⁻³/5800 = 5·10⁻⁷ м.'],
+['Інтенсивність світла на фотокатоді збільшили. Змінюється:',['кількість фотоелектронів (струм насичення)','максимальна кінетична енергія','червона межа','затримуюча напруга'],'Більше фотонів — більше електронів, але енергія кожного фотона та сама.'],
+['Енергія фотона з λ = 663 нм?',1.88,'еВ','E = hc/λ = 3·10⁻¹⁹ Дж ≈ 1,88 еВ (або 1240/663).'],
+['Робота виходу 2 еВ, енергія фотона 5 еВ. Затримуюча напруга?',3,'В','eU<sub>з</sub> = 5 − 2 = 3 еВ → U<sub>з</sub> = 3 В.'],
+['Найбільша зміна довжини хвилі при ефекті Комптона:',['при розсіянні назад (θ = 180°), Δλ = 2λ<sub>C</sub>','при θ = 90°','при θ = 0','не залежить від кута'],'1 − cosθ максимальне при θ = π.'],
+['Червона межа фотоефекту залежить від:',['матеріалу катода','інтенсивності світла','напруги між електродами','площі катода'],'λ₀ = hc/A, а A — властивість речовини.'],
+['Робота виходу 4,5 еВ. Червона межа?',276,'нм','λ₀ = 1240/4,5 ≈ 276 нм — ультрафіолет.'],
+['«Ультрафіолетова катастрофа» — це:',['розбіжність класичної формули Релея-Джинса на малих λ','руйнування речовини УФ-світлом','відсутність фотоефекту в УФ','нагрів АЧТ до нескінченності'],'Сумарна енергія за класикою нескінченна. Розв\'язав Планк гіпотезою квантів.'],
+['Ефект Комптона помітний для:',['рентгенівського і γ-випромінювання','видимого світла','радіохвиль','інфрачервоного'],'Δλ ~ пікометри; для видимого λ ~ 500 нм зміна непомітна.'],
+['Імпульс фотона:',['h/λ','hλ','hν','h/ν'],'p = E/c = hν/c = h/λ. hν — енергія.']
+]);
+
+T('p16','f','Оптика і кванти','Рівняння Шредінгера',`
+# Хвилі де Бройля
+= λ = h/p = h/(mv);   прискорений напругою U: λ = h/√(2meU)
+- Для електрона: λ(нм) ≈ 1,226/√U(В).
+- Макротіла: λ мізерна → хвильові властивості непомітні.
+# Невизначеність
+= Δx·Δp<sub>x</sub> ≥ ħ/2;   ΔE·Δt ≥ ħ/2
+- Точніше координата → менш визначений імпульс. Не похибка приладу, а властивість мікрооб\'єктів.
+# Хвильова функція
+- ψ(x,t) — амплітуда ймовірності; |ψ|² — густина ймовірності; нормування ∫|ψ|²dV = 1.
+- Вимоги: скінченна, однозначна, неперервна (з похідною).
+= Стаціонарне: −(ħ²/2m)ψ″ + Uψ = Eψ
+- Стаціонарні стани — з визначеною енергією; |ψ|² від часу не залежить.
+# Нескінченна потенціальна яма ширини l
+= E<sub>n</sub> = n²h²/(8ml²) = n²π²ħ²/(2ml²);   ψ<sub>n</sub> = √(2/l)·sin(nπx/l)
+- Енергія квантується; E₁ ≠ 0 — нульові коливання (наслідок невизначеності).
+# Тунельний ефект
+- Проходження бар\'єра при E < U₀; ймовірність D ≈ exp(−2l√(2m(U₀ − E))/ħ) → тунельний діод, скануючий тунельний мікроскоп.
+! ψ<sub>n</sub> має n − 1 вузлів усередині ями. Для n = 2 імовірність знайти частинку в центрі — нуль.
+`,[
+['Довжина хвилі де Бройля','λ = h/(mv) = h/√(2meU)'],
+['Співвідношення невизначеностей','Δx·Δp ≥ ħ/2'],
+['Стаціонарне рівняння Шредінгера','−(ħ²/2m)ψ″ + Uψ = Eψ'],
+['Енергія в нескінченній ямі','E<sub>n</sub> = n²h²/(8ml²)'],
+['Зміст |ψ|²','густина ймовірності знайти частинку']
+],[
+['Швидкість частинки зросла вдвічі (нерелятивістськи). Довжина хвилі де Бройля:',['зменшиться вдвічі','збільшиться вдвічі','зменшиться в 4 рази','не зміниться'],'λ = h/(mv).'],
+['Фізичний зміст |ψ|²:',['густина ймовірності знайти частинку','енергія частинки','координата частинки','імпульс частинки'],'Сама ψ фізичного змісту не має — лише її модуль у квадраті.'],
+['Частинка в нескінченній ямі. Відношення E₃/E₁:',['9','3','27','6'],'E<sub>n</sub> ∝ n².'],
+['Ширину нескінченної ями збільшили вдвічі. Рівні енергії:',['зменшаться в 4 рази','зменшаться вдвічі','збільшаться в 4 рази','не зміняться'],'E ∝ 1/l².'],
+['Довжина хвилі де Бройля електрона, прискореного напругою 150 В?',0.1,'нм','λ ≈ 1,226/√150 ≈ 0,1 нм — порядку міжатомних відстаней (тому — дифракція на кристалах).'],
+['Тунельний ефект — це:',['проходження частинки крізь бар\'єр при E < U₀','відбиття частинки при E > U₀','утворення пари частинок','випромінювання при гальмуванні'],'Класично заборонено, квантово — ψ всередині бар\'єра експоненційно спадає, але не дорівнює нулю.'],
+['Частинка в ямі на рівні n = 2. Імовірність знайти її в центрі ями:',['нуль','максимальна','½','1'],'sin(2πx/l) = 0 при x = l/2 — вузол.'],
+['Координату електрона визначили точніше. Невизначеність імпульсу:',['зросла','зменшилась','не змінилась','стала нулем'],'Δx·Δp ≥ ħ/2.'],
+['Хвильові властивості тенісного м\'яча непомітні, бо:',['λ де Бройля мізерна порівняно з розмірами','м\'яч не має імпульсу','h = 0 для макротіл','хвильові властивості мають лише заряджені частинки'],'λ ~ 10⁻³⁴ м — немає щілин такого розміру.'],
+['Стаціонарне рівняння Шредінгера описує стани:',['з визначеною енергією, |ψ|² не залежить від часу','лише вільні частинки','лише з E = 0','з нескінченною енергією'],'Час відокремлюється множником e<sup>−iEt/ħ</sup>, який зникає в |ψ|².']
+]);
+
+T('p17','f','Молекулярна фізика і ТД','Основні поняття термодинаміки і молекулярної фізики',`
+# Два методи
+- Термодинамічний — макропараметри (p, V, T) і закони без моделі будови. Статистичний — усереднення поведінки величезної кількості молекул.
+# Ідеальний газ
+= pV = νRT = (m/M)RT;   p = nkT
+- R = 8,31 Дж/(моль·К), k = 1,38·10⁻²³ Дж/К, N<sub>A</sub> = 6,02·10²³ моль⁻¹.
+= Основне рівняння МКТ: p = ⅓nm₀⟨v²⟩ = ⅔n⟨ε<sub>пост</sub>⟩;   ⟨ε<sub>пост</sub>⟩ = (3/2)kT
+- Ізопроцеси: T = const — pV = const (Бойль-Маріотт); p = const — V/T = const (Гей-Люссак); V = const — p/T = const (Шарль); адіабата — pV<sup>γ</sup> = const.
+- Дальтон: p = Σpᵢ.
+# Розподіли
+= v<sub>ймов</sub> = √(2RT/M) < ⟨v⟩ = √(8RT/(πM)) < v<sub>кв</sub> = √(3RT/M)
+- Максвелл: при ↑T пік зсувається вправо і нижчає (площа під кривою = 1).
+= Больцман: n = n₀e<sup>−U/kT</sup>;   барометрична: p = p₀e<sup>−Mgh/RT</sup>
+# Реальні гази
+= Ван-дер-Ваальс (1 моль): (p + a/V²)(V − b) = RT
+- a — притягання молекул (внутрішній тиск), b — власний об\'єм молекул.
+! Температура в усіх формулах — у кельвінах.
+`,[
+['Рівняння Менделєєва-Клапейрона','pV = νRT;  p = nkT'],
+['Основне рівняння МКТ','p = ⅔n⟨ε⟩, ⟨ε⟩ = (3/2)kT'],
+['Характерні швидкості','√(2RT/M) < √(8RT/πM) < √(3RT/M)'],
+['Барометрична формула','p = p₀·exp(−Mgh/RT)'],
+['Ван-дер-Ваальс','(p + a/V²)(V − b) = RT']
+],[
+['2 моль ідеального газу при 300 К займають 0,05 м³. Тиск?',99.7,'кПа','p = νRT/V = 2·8,31·300/0,05 ≈ 99 700 Па.'],
+['Абсолютну температуру газу збільшили в 4 рази. Середня квадратична швидкість:',['збільшиться вдвічі','збільшиться в 4 рази','збільшиться в 16 разів','не зміниться'],'v<sub>кв</sub> ∝ √T.'],
+['Правильний порядок характерних швидкостей:',['v<sub>ймов</sub> < ⟨v⟩ < v<sub>кв</sub>','⟨v⟩ < v<sub>ймов</sub> < v<sub>кв</sub>','v<sub>кв</sub> < ⟨v⟩ < v<sub>ймов</sub>','усі рівні'],'Коефіцієнти √2 ≈ 1,41 < √(8/π) ≈ 1,60 < √3 ≈ 1,73.'],
+['Ізохорне нагрівання ідеального газу:',['p ∝ T','pV = const','V ∝ T','p не змінюється'],'Закон Шарля: V = const → p/T = const.'],
+['Середня квадратична швидкість молекул азоту (M = 0,028 кг/моль) при 300 К?',517,'м/с','√(3·8,31·300/0,028) ≈ 517 м/с.'],
+['Поправка a в рівнянні Ван-дер-Ваальса враховує:',['притягання між молекулами','власний об\'єм молекул','масу молекул','зіткнення зі стінками'],'b — власний об\'єм. a/V² — «внутрішній тиск» через притягання.'],
+['Зі збільшенням температури крива розподілу Максвелла:',['зсувається до більших швидкостей, пік нижчає','зсувається вліво, пік вищає','не змінюється','стає вужчою'],'Площа нормована на 1, тож ширша крива — нижча.'],
+['Тиск 1,38·10⁵ Па, T = 300 К. Концентрація молекул (у одиницях 10²⁵ м⁻³)?',3.33,'×10²⁵ м⁻³','n = p/(kT) = 1,38·10⁵/(1,38·10⁻²³·300) ≈ 3,33·10²⁵ м⁻³.'],
+['Середня кінетична енергія поступального руху молекули ідеального газу залежить від:',['лише температури','температури і маси молекули','тиску й об\'єму','роду газу'],'⟨ε⟩ = (3/2)kT. Від маси залежить швидкість, а не енергія.'],
+['Барометрична формула: з ростом температури тиск з висотою спадає:',['повільніше','швидше','так само','лінійно'],'Показник Mgh/RT менший при більшій T.']
+]);
+
+T('p18','f','Молекулярна фізика і ТД','Елементи термодинаміки',`
+# Перше начало
+= Q = ΔU + A;   ΔU = (i/2)νRΔT;   A = ∫p dV
+- i: одноатомний 3, двоатомний 5, багатоатомний 6.
+= C<sub>V</sub> = (i/2)R;   C<sub>p</sub> = C<sub>V</sub> + R (Маєр);   γ = C<sub>p</sub>/C<sub>V</sub> = (i + 2)/i
+- Ізохора: A = 0, Q = ΔU. Ізобара: A = pΔV = νRΔT, Q = νC<sub>p</sub>ΔT. Ізотерма: ΔU = 0, Q = A = νRT·ln(V₂/V₁). Адіабата: Q = 0, A = −ΔU.
+# Теплові машини
+= η = A/Q₁ = 1 − Q₂/Q₁;   Карно: η = 1 − T₂/T₁ (максимальний)
+= Холодильник: ε = Q₂/A = T₂/(T₁ − T₂);   тепловий насос: φ = Q₁/A = T₁/(T₁ − T₂) > 1
+# Ентропія і друге начало
+= dS = δQ/T;   ізотерма: ΔS = νR·ln(V₂/V₁);   нагрів: ΔS = νC·ln(T₂/T₁)
+- II начало: в ізольованій системі S не спадає; неможливо циклічно повністю перетворити теплоту на роботу (Кельвін); тепло саме не переходить від холодного до гарячого (Клаузіус).
+- III начало (Нернст): S → 0 при T → 0; абсолютний нуль недосяжний.
+= Ентальпія H = U + pV;   при p = const: Q = ΔH
+# Параметри повітря
+- Відносна вологість φ = p<sub>пари</sub>/p<sub>нас</sub>·100%. Точка роси — T, при якій пара стає насиченою (конденсат на холодних огородженнях).
+! Тепловий насос з COP 3–5: 1 кВт електрики дає 3–5 кВт тепла — закон збереження не порушено, тепло «перекачується» з довкілля.
+`,[
+['Перше начало','Q = ΔU + A'],
+['Рівняння Маєра','C<sub>p</sub> = C<sub>V</sub> + R'],
+['Показник адіабати','γ = (i + 2)/i; повітря 1,4'],
+['ККД Карно','η = 1 − T₂/T₁'],
+['COP теплового насоса (ідеальний)','φ = T₁/(T₁ − T₂)'],
+['Ентропія','dS = δQ/T; ізольована система: ΔS ≥ 0'],
+['Робота при ізотермі','A = νRT·ln(V₂/V₁)']
+],[
+['При ізотермічному розширенні ідеального газу вся отримана теплота йде на:',['виконання роботи','збільшення внутрішньої енергії','роботу і нагрівання порівну','нагрівання'],'T = const → ΔU = 0 → Q = A.'],
+['Цикл Карно: T₁ = 500 К, T₂ = 300 К. ККД?',40,'%','η = 1 − 300/500 = 0,4.'],
+['Ідеальний тепловий насос: всередині 20 °C, надворі −10 °C. Коефіцієнт перетворення?',9.77,'','φ = 293/(293 − 263) ≈ 9,77. Реальні — 3–5.'],
+['Показник адіабати для двоатомного газу:',['1,4','1,67','1,33','1'],'γ = (5 + 2)/5. 1,67 — одноатомний, 1,33 — багатоатомний.'],
+['1 моль одноатомного газу ізобарно нагріли на 10 К. Отримана теплота?',208,'Дж','Q = (5/2)RΔT = 2,5·8,31·10 ≈ 208 Дж.'],
+['При адіабатному розширенні температура газу:',['знижується','підвищується','не змінюється','спершу росте'],'Q = 0, A > 0 → ΔU = −A < 0.'],
+['Ентропія ізольованої системи при необоротному процесі:',['зростає','спадає','не змінюється','може будь-як'],'Друге начало. Стала лише в оборотних процесах.'],
+['Двоатомний газ нагрівають ізобарно. Яка частка теплоти йде на роботу?',['2/7','5/7','2/5','1/2'],'A/Q = R/C<sub>p</sub> = R/(7R/2) = 2/7.'],
+['1 моль ідеального газу при 300 К ізотермічно розширюється в e разів. Робота?',2493,'Дж','A = RT·ln e = 8,31·300 ≈ 2493 Дж.'],
+['Відносна вологість 100% означає:',['пара насичена — досягнуто точку роси','повітря складається лише з води','тиск пари дорівнює атмосферному','утворився лід'],'p<sub>пари</sub> = p<sub>нас</sub>(T): далі — конденсація.'],
+['Ентальпія дорівнює теплоті процесу при:',['сталому тиску','сталому об\'ємі','сталій температурі','адіабаті'],'p = const: Q = ΔU + pΔV = Δ(U + pV) = ΔH.']
+]);
+
+T('p19','f','Молекулярна фізика і ТД','Теплопровідність газів, рідин та твердих тіл',`
+# Явища переносу
+- Дифузія — перенос маси; в\'язкість (внутрішнє тертя) — імпульсу; теплопровідність — енергії. Причина — градієнт + тепловий рух.
+= Фік: j<sub>m</sub> = −D·dρ/dx;   D = ⅓⟨v⟩⟨λ⟩
+= Ньютон: F = ηS·|dv/dz|;   η = ⅓ρ⟨v⟩⟨λ⟩
+= Фур\'є: q = −κ·dT/dx;   κ = ⅓ρ⟨v⟩⟨λ⟩c<sub>V</sub>
+= Довжина вільного пробігу: ⟨λ⟩ = 1/(√2·πd²n) = kT/(√2·πd²p)
+- Зв\'язки: η = ρD;   κ = ηc<sub>V</sub>.
+# Залежність від тиску (газ)
+- D ∝ 1/p; η і κ від p не залежать (λ ∝ 1/p компенсується ρ ∝ p) — поки λ ≪ розміру посудини.
+# Тверді тіла
+- Метали: κ велике (переносять вільні електрони). Діелектрики: фонони.
+- Повітря κ ≈ 0,026 Вт/(м·К) — основа теплоізоляції: пінопласт, мінвата — це «зачинене» повітря без конвекції.
+# Лаба: внутрішнє тертя повітря
+- Капіляр + Пуазейль → η, далі ⟨λ⟩ = 3η/(ρ⟨v⟩).
+! Мінус у законах: потік тече проти градієнта — від більшого до меншого.
+`,[
+['Закон Фіка','j = −D·dρ/dx'],
+['Закон Фур\'є','q = −κ·dT/dx'],
+['Закон Ньютона для в\'язкості','F = ηS·dv/dz'],
+['Коефіцієнти переносу','D = ⅓⟨v⟩⟨λ⟩; η = ρD; κ = ηc<sub>V</sub>'],
+['Довжина вільного пробігу','⟨λ⟩ = 1/(√2πd²n)']
+],[
+['В\'язкість газу при підвищенні тиску (T = const):',['не змінюється','зростає','спадає','зростає квадратично'],'η = ⅓ρ⟨v⟩⟨λ⟩: ρ ∝ p, λ ∝ 1/p — компенсуються.'],
+['Коефіцієнт дифузії газу при підвищенні тиску вдвічі:',['зменшиться вдвічі','збільшиться вдвічі','не зміниться','зменшиться в 4 рази'],'D = ⅓⟨v⟩⟨λ⟩, λ ∝ 1/p.'],
+['Перенос імпульсу — це:',['внутрішнє тертя (в\'язкість)','дифузія','теплопровідність','конвекція'],'Шари з різною швидкістю обмінюються молекулами — і імпульсом.'],
+['Цегляна стіна: κ = 0,7 Вт/(м·К), товщина 0,35 м, ΔT = 30 К. Густина теплового потоку?',60,'Вт/м²','q = κΔT/δ = 0,7·30/0,35 = 60 Вт/м².'],
+['Знак «мінус» у законі Фур\'є означає:',['тепло тече від гарячого до холодного','κ від\'ємний','температура спадає з часом','тепло тече за градієнтом'],'Градієнт вказує на зростання T, потік — протилежно.'],
+['Чому мінвата — добрий теплоізолятор?',['повітря в порах має малу κ, а конвекція придушена','волокна відбивають тепло','волокна мають велику теплоємність','вона поглинає вологу'],'Сам матеріал волокон проводить тепло краще; працює саме нерухоме повітря.'],
+['Довжина вільного пробігу молекул газу при T = const:',['∝ 1/p','∝ p','не залежить від p','∝ √p'],'⟨λ⟩ = kT/(√2πd²p).'],
+['Зв\'язок коефіцієнтів в\'язкості і дифузії:',['η = ρD','η = D/ρ','η = Dc<sub>V</sub>','η = D²'],'Обидва ∝ ⟨v⟩⟨λ⟩/3, в\'язкість ще × густину.'],
+['Та сама стіна площею 10 м². Втрати тепла за 1 годину?',2160,'кДж','Q = qSt = 60·10·3600 = 2,16·10⁶ Дж.'],
+['Товщину однорідного утеплювача подвоїли. Тепловий потік (без урахування тепловіддачі поверхонь):',['зменшиться вдвічі','зменшиться в 4 рази','не зміниться','збільшиться вдвічі'],'q = κΔT/δ.']
+]);
+
+T('p20','f','Молекулярна фізика і ТД','Теплообмін',`
+# Механізми
+- Теплопровідність (без руху речовини), конвекція (перенос потоками), випромінювання (працює і у вакуумі).
+= Тепловий потік Φ = Q/t (Вт);   густина q = Φ/S (Вт/м²)
+# Термічний опір
+= Шар: R = δ/κ (м²·К/Вт)
+= Багатошарова стіна: R<sub>заг</sub> = 1/α<sub>в</sub> + Σδᵢ/κᵢ + 1/α<sub>з</sub>
+= q = ΔT/R<sub>заг</sub>;   коефіцієнт теплопередачі U = 1/R<sub>заг</sub> (Вт/(м²·К))
+- Аналогія з електрикою: ΔT ↔ U, q ↔ I, R ↔ R; шари — послідовні опори.
+# Конвекція
+= Ньютон-Ріхман: q = α(T<sub>пов</sub> − T<sub>сер</sub>);   α — коефіцієнт тепловіддачі, Вт/(м²·К)
+- Природна конвекція (різниця густин) vs вимушена (вентилятор, насос): у вимушеної α значно більший.
+# Випромінювання
+= q = εσ(T₁⁴ − T₂⁴),   ε — ступінь чорноти (АЧТ: 1)
+- Рівноважне випромінювання: тіло випромінює стільки ж, скільки поглинає (Кірхгоф).
+! Опори шарів додаються: головний внесок дає шар з найбільшим δ/κ — утеплювач.
+`,[
+['Термічний опір шару','R = δ/κ'],
+['Тепловий потік крізь стіну','q = ΔT/R<sub>заг</sub>'],
+['Закон Ньютона-Ріхмана','q = α(T<sub>пов</sub> − T<sub>сер</sub>)'],
+['Променистий теплообмін','q = εσ(T₁⁴ − T₂⁴)'],
+['Коефіцієнт теплопередачі','U = 1/R<sub>заг</sub>']
+],[
+['Стіна: цегла (R = 0,5 м²·К/Вт) + утеплювач (R = 2,5 м²·К/Вт). ΔT = 40 К. Густина потоку (без опорів тепловіддачі)?',13.3,'Вт/м²','R = 3 м²·К/Вт; q = 40/3 ≈ 13,3 Вт/м².'],
+['Який механізм теплопередачі працює у вакуумі?',['випромінювання','теплопровідність','конвекція','усі три'],'Для провідності й конвекції потрібна речовина.'],
+['Радіатор: α = 10 Вт/(м²·К), ΔT = 15 К, площа 2 м². Тепловий потік?',300,'Вт','Φ = αSΔT = 10·2·15 = 300 Вт.'],
+['Одиниця термічного опору шару:',['м²·К/Вт','Вт/(м·К)','Вт/(м²·К)','К/Вт·м'],'R = δ/κ = м/(Вт/(м·К)). Вт/(м·К) — теплопровідність, Вт/(м²·К) — α або U.'],
+['Променистий тепловий потік залежить від абсолютної температури як:',['T⁴','T','T²','e<sup>T</sup>'],'Стефан-Больцман.'],
+['Порівняно з природною, вимушена конвекція має:',['більший коефіцієнт тепловіддачі','менший α','такий самий α','α = 0'],'Тому фанкойли компактніші за звичайні радіатори.'],
+['Два шари стіни. Їхні термічні опори:',['додаються (як послідовні резистори)','додаються обернені величини','перемножуються','береться більший'],'Через кожен шар проходить той самий потік q.'],
+['Утеплювач κ = 0,04 Вт/(м·К). Потрібен R = 3 м²·К/Вт. Товщина?',12,'см','δ = Rκ = 3·0,04 = 0,12 м.'],
+['Ступінь чорноти абсолютно чорного тіла:',['1','0','∞','0,5'],'АЧТ поглинає і випромінює максимально можливе.'],
+['Коефіцієнт теплопередачі огородження U = 0,25 Вт/(м²·К). Його повний термічний опір:',['4 м²·К/Вт','0,25 м²·К/Вт','25 м²·К/Вт','0,4 м²·К/Вт'],'R = 1/U.']
+]);
+
+T('p21','f','Тверде тіло','Кристалічна гратка',`
+# Будова
+- Кристал — періодична гратка (далекий порядок). Аморфні тіла — лише ближній порядок, ізотропні, без певної точки плавлення.
+- Монокристал анізотропний; полікристал ізотропний у середньому.
+- Зв\'язки: іонний (NaCl), ковалентний (алмаз, Si), металевий, молекулярний (Ван-дер-Ваальса), водневий.
+- 14 граток Браве. Кубічні: ПК (1 атом/комірку, координаційне число 6), ОЦК (2; 8), ГЦК (4; 12).
+# Дефекти
+- Точкові: вакансії, міжвузлові атоми, домішки. Лінійні: дислокації (визначають пластичність). Поверхневі: межі зерен.
+# Теплові властивості
+- Фонон — квант коливань гратки з енергією ħω (квазічастинка, бозон).
+= Дюлонг-Пті (високі T): C = 3R ≈ 25 Дж/(моль·К)
+= Дебай (T ≪ Θ<sub>D</sub>): C ∝ T³
+# Енергетичні зони
+- При зближенні N атомів кожен рівень розщеплюється на N підрівнів (принцип Паулі) → дозволені зони, розділені забороненими.
+! Атомів у комірці ≠ координаційне число: ГЦК — 4 атоми, але 12 сусідів.
+`,[
+['Атоми в кубічних комірках','ПК 1, ОЦК 2, ГЦК 4'],
+['Координаційні числа','ПК 6, ОЦК 8, ГЦК 12'],
+['Закон Дюлонга-Пті','C = 3R ≈ 25 Дж/(моль·К)'],
+['Закон Дебая','C ∝ T³ при низьких T'],
+['Фонон','квант коливань кристалічної гратки']
+],[
+['Кількість атомів на одну ГЦК комірку:',['4','2','8','14'],'8 вершин × ⅛ + 6 граней × ½ = 4.'],
+['Кількість атомів на одну ОЦК комірку:',['2','1','4','9'],'8 × ⅛ + 1 у центрі = 2.'],
+['Теплоємність кристалів при низьких температурах:',['∝ T³','стала 3R','∝ T','∝ 1/T'],'Закон Дебая: «вимерзають» високочастотні фонони.'],
+['Молярна теплоємність твердих тіл при високих температурах:',['≈ 25 Дж/(моль·К)','≈ 8,3 Дж/(моль·К)','≈ 12,5 Дж/(моль·К)','залежить від маси атома'],'3R: по kT/2 кінетичної та потенціальної на кожен з 3 ступенів.'],
+['Фонон — це:',['квант коливань кристалічної гратки','квант світла','електрон у кристалі','вакансія'],'Квазічастинка, існує лише в гратці.'],
+['Дислокації — це:',['лінійні дефекти, що визначають пластичність','точкові дефекти','межі зерен','домішкові атоми'],'Рух дислокацій дозволяє металу деформуватися при напругах значно нижче теоретичної міцності.'],
+['Координаційне число ГЦК гратки:',['12','8','6','4'],'4 — атоми на комірку; 12 — найближчі сусіди.'],
+['Ознака аморфного тіла:',['немає певної точки плавлення, ізотропність','анізотропія','далекий порядок','спайність'],'Скло розм\'якшується поступово.'],
+['Енергетичні зони в кристалі утворюються через:',['розщеплення атомних рівнів при взаємодії атомів (Паулі)','теплове розширення','дефекти гратки','фотоефект'],'N атомів → N близьких підрівнів у кожній зоні.'],
+['Питома теплоємність алюмінію (M = 0,027 кг/моль) за Дюлонгом-Пті?',923,'Дж/(кг·К)','c = 3R/M = 24,93/0,027 ≈ 923 (експеримент ≈ 900).']
+]);
+
+T('p22','f','Тверде тіло','Метали, діелектрики, напівпровідники за зонною теорією',`
+# Зонна картина
+- Валентна зона (заповнена), зона провідності, між ними заборонена зона E<sub>g</sub>.
+- Метал: зона заповнена частково або зони перекриваються. Діелектрик: E<sub>g</sub> > ~3 еВ. Напівпровідник: E<sub>g</sub> ~ 0,1–3 еВ (Si 1,12; Ge 0,66; GaAs 1,43 еВ).
+- Різниця діелектрика і напівпровідника — кількісна (ширина E<sub>g</sub>), не якісна.
+# Розподіл електронів
+= Фермі-Дірак: f(E) = 1/(e<sup>(E − E<sub>F</sub>)/kT</sup> + 1);   f(E<sub>F</sub>) = ½
+- T = 0: зайняті всі стани до E<sub>F</sub> (f = 1), вище — порожні.
+- Густина станів вільних електронів g(E) ∝ √E.
+- Метали: E<sub>F</sub> ~ 3–10 еВ ≫ kT (0,026 еВ при 300 К) → електронний газ вироджений.
+= Температура виродження T<sub>F</sub> = E<sub>F</sub>/k ~ 10⁴–10⁵ К
+# Носії
+- Ефективна маса m* враховує дію періодичного поля гратки; біля стелі зони від\'ємна → вводять дірки.
+- Метали — електрони; напівпровідники — електрони і дірки.
+! У провідності й теплоємності беруть участь лише електрони в шарі ~kT біля E<sub>F</sub> — тому електронний внесок у C мізерний.
+`,[
+['Функція Фермі-Дірака','f = 1/(exp((E − E<sub>F</sub>)/kT) + 1)'],
+['Ширина E<sub>g</sub>','Si 1,12; Ge 0,66; GaAs 1,43 еВ; діелектрик > 3 еВ'],
+['kT при кімнатній температурі','≈ 0,026 еВ'],
+['Температура виродження','T<sub>F</sub> = E<sub>F</sub>/k'],
+['Ефективна маса','m* — врахування поля гратки; < 0 біля стелі зони → дірка']
+],[
+['Значення функції Фермі-Дірака при E = E<sub>F</sub> (T > 0):',['½','1','0','залежить від T'],'e⁰ = 1 → 1/(1 + 1).'],
+['Ширина забороненої зони кремнію:',['1,12 еВ','0,66 еВ','5,5 еВ','0,026 еВ'],'0,66 — Ge; 5,5 — алмаз (діелектрик); 0,026 — kT.'],
+['Метал з погляду зонної теорії:',['має частково заповнену зону (або зони перекриваються)','має широку заборонену зону','має порожню валентну зону','не має зон'],'Біля E<sub>F</sub> є вільні стани — електрон легко прискорюється полем.'],
+['kT при кімнатній температурі (300 К):',['≈ 0,026 еВ','≈ 1 еВ','≈ 0,26 еВ','≈ 2,6 еВ'],'1,38·10⁻²³·300/1,6·10⁻¹⁹ ≈ 0,026 еВ.'],
+['E<sub>F</sub> = 5 еВ. Температура виродження (у тисячах К)?',58,'×10³ К','T = 5·1,6·10⁻¹⁹/1,38·10⁻²³ ≈ 58 000 К.'],
+['Чому електронна теплоємність металу мала?',['теплову енергію можуть отримати лише електрони біля E<sub>F</sub>','електронів мало','електрони не мають кінетичної енергії','заважає гратка'],'Глибші стани зайняті — переходити нікуди (Паулі).'],
+['Діелектрик відрізняється від напівпровідника:',['шириною забороненої зони','наявністю валентної зони','типом зв\'язку','кристалічною структурою'],'Кількісна різниця.'],
+['При T = 0 К для E < E<sub>F</sub> функція f(E) дорівнює:',['1','0','½','e⁻¹'],'Усі стани нижче рівня Фермі зайняті.'],
+['Ефективна маса носія:',['враховує вплив періодичного поля гратки','дорівнює масі вільного електрона завжди','маса дірки = 0','залежить лише від температури'],'Тому m* у Si, Ge, GaAs різна і відрізняється від m<sub>e</sub>.'],
+['Червона межа власного фотоефекту в кремнії?',1107,'нм','λ = 1240/1,12 ≈ 1107 нм — ближній ІЧ.']
+]);
+
+T('p23','f','Тверде тіло','Термоелектричні явища',`
+# Термоелектричні ефекти
+- Зеєбек: у колі з двох різних провідників при різних T контактів виникає термоЕРС ℰ = α(T₁ − T₂) → термопара.
+- Пельтьє: струм через контакт виділяє або поглинає теплоту Q = ΠIt (залежно від напряму) → термоелектричні охолоджувачі.
+- Томсон: додаткове тепло в однорідному провіднику з градієнтом T при протіканні струму.
+# Надпровідність
+- R = 0 нижче критичної температури T<sub>c</sub>. Ефект Мейснера — виштовхування магнітного поля. Куперівські пари (теорія БКШ). Руйнується критичним полем/струмом.
+# Власний напівпровідник
+= n<sub>i</sub> = p<sub>i</sub> ∝ T<sup>3/2</sup>·e<sup>−E<sub>g</sub>/(2kT)</sup>
+= σ = e(nμ<sub>n</sub> + pμ<sub>p</sub>) = σ₀e<sup>−E<sub>g</sub>/(2kT)</sup>
+- Рівень Фермі — посередині забороненої зони.
+# Домішковий напівпровідник
+- Донори (V група в Si: P, As, Sb) → n-тип, рівні біля дна зони провідності.
+- Акцептори (III група: B, Al, Ga, In) → p-тип, рівні біля стелі валентної зони.
+= Закон діючих мас: n·p = n<sub>i</sub>²
+! У показнику власної провідності E<sub>g</sub>/(2kT), не E<sub>g</sub>/kT — народжується пара, E<sub>F</sub> посередині.
+`,[
+['Ефект Зеєбека','термоЕРС ℰ = α(T₁ − T₂) — термопара'],
+['Ефект Пельтьє','виділення/поглинання тепла на контакті при струмі'],
+['Ефект Мейснера','надпровідник виштовхує магнітне поле'],
+['Власна концентрація','n<sub>i</sub> ∝ T<sup>3/2</sup>exp(−E<sub>g</sub>/2kT)'],
+['Закон діючих мас','np = n<sub>i</sub>²'],
+['Донори / акцептори в Si','V група (P, As) → n / III група (B, Ga) → p']
+],[
+['Ефект Зеєбека — це:',['виникнення термоЕРС у колі з різних провідників при різних температурах контактів','поглинання тепла на контакті при струмі','виштовхування магнітного поля','зміна опору в магнітному полі'],'Друге — Пельтьє (обернений ефект), третє — Мейснер.'],
+['Ефект Пельтьє застосовують у:',['термоелектричних холодильниках','термопарах','фоторезисторах','транзисторах'],'Струм «перекачує» тепло з одного контакту на інший.'],
+['Ефект Мейснера:',['виштовхування магнітного поля з надпровідника','зникнення опору','поява термоЕРС','тунелювання електронів'],'Відрізняє надпровідник від ідеального провідника.'],
+['Домішка фосфору в кремнії:',['донор, n-тип','акцептор, p-тип','не змінює провідність','робить діелектриком'],'P має 5 валентних електронів — один «зайвий».'],
+['Домішка бору в кремнії:',['акцептор, p-тип','донор, n-тип','створює власну провідність','надпровідність'],'B має 3 валентні електрони — бракує одного → дірка.'],
+['n<sub>i</sub> = 10¹⁶ м⁻³, у n-напівпровіднику n = 10²² м⁻³. Концентрація дірок 10ˣ м⁻³; знайди x.',10,'','p = n<sub>i</sub>²/n = 10³²/10²² = 10¹⁰.'],
+['Рівень Фермі власного напівпровідника:',['посередині забороненої зони','біля дна зони провідності','біля стелі валентної зони','у зоні провідності'],'n = p — симетрія (якщо m*<sub>n</sub> ≈ m*<sub>p</sub>).'],
+['Термопара використовується для:',['вимірювання температури','охолодження','випрямлення струму','підсилення сигналу'],'ЕРС ~ десятки мкВ/К.'],
+['Провідність власного напівпровідника з ростом температури:',['зростає експоненційно','спадає','стала','зростає лінійно'],'σ ∝ exp(−E<sub>g</sub>/2kT).'],
+['Показник експоненти у власній концентрації носіїв:',['−E<sub>g</sub>/(2kT)','−E<sub>g</sub>/kT','−2E<sub>g</sub>/kT','−kT/E<sub>g</sub>'],'Генерується пара; рівень Фермі посередині зони.']
+]);
+
+T('p24','f','Тверде тіло','Елементи фізики твердого тіла і напівпровідників',`
+# Квантові статистики
+- Ферміони (півцілий спін, принцип Паулі) — Фермі-Дірак: 1/(e<sup>(E−μ)/kT</sup> + 1). Електрони, протони.
+- Бозони (цілий спін) — Бозе-Ейнштейн: 1/(e<sup>(E−μ)/kT</sup> − 1). Фотони, фонони.
+- Невироджений газ (мала концентрація / висока T) → обидві зводяться до Максвелла-Больцмана.
+# p-n перехід
+- Дифузія основних носіїв → збіднений шар (область просторового заряду) + контактна різниця потенціалів (Si ≈ 0,6–0,7 В).
+- Пряме зміщення (+ до p): бар\'єр знижується → великий струм. Зворотне: бар\'єр і збіднений шар зростають, тече малий струм неосновних носіїв.
+= ВАХ діода: I = I<sub>s</sub>(e<sup>eU/kT</sup> − 1)
+# Прилади
+- Тунельний діод: сильне легування, тонкий перехід → ділянка з від\'ємним диференційним опором.
+- Біполярний транзистор (n-p-n, p-n-p): два переходи, тонка база; підсилення струму.
+- Терморезистор (NTC): R ↓ з ростом T. Фоторезистор: R ↓ при освітленні (внутрішній фотоефект).
+# Фотоелементи
+- Вентильна фотоЕРС: світло генерує пари в p-n переході, поле переходу їх розділяє → ЕРС без зовнішнього джерела.
+- Дифузійна фотоЕРС (Дембера): через різну рухливість e і дірок при нерівномірному освітленні.
+- Сонячні панелі: монокристалічні (ККД ~20–24%), полікристалічні (~15–18%), плівкові (~10–13%, дешеві й гнучкі).
+! Пару генерує лише фотон з E ≥ E<sub>g</sub>: λ₀ = hc/E<sub>g</sub>.
+`,[
+['ВАХ p-n переходу','I = I<sub>s</sub>(exp(eU/kT) − 1)'],
+['Пряме зміщення','+ до p, − до n; бар\'єр знижується'],
+['Ферміони / бозони','Фермі-Дірак (+1) / Бозе-Ейнштейн (−1)'],
+['Вентильна фотоЕРС','поле p-n переходу розділяє фотопари'],
+['ККД сонячних панелей','моно 20–24%, полі 15–18%, плівкові 10–13%']
+],[
+['Пряме зміщення p-n переходу — це:',['«+» до p-області, «−» до n-області','«+» до n-області','будь-яка полярність','відсутність напруги'],'Зовнішнє поле протидіє полю переходу → бар\'єр знижується.'],
+['Зворотний струм p-n переходу зумовлений:',['неосновними носіями','основними носіями','лише електронами','іонами домішки'],'Поле переходу «підхоплює» неосновні носії; їх мало → струм малий.'],
+['Статистиці Бозе-Ейнштейна підкоряються:',['фотони і фонони','електрони','протони','нейтрони'],'Цілий спін. Електрони, протони, нейтрони — ферміони.'],
+['Особливість тунельного діода:',['ділянка ВАХ з від\'ємним диференційним опором','дуже великий зворотний опір','випромінює світло','працює лише при T → 0'],'Струм падає при зростанні напруги — використовують у генераторах НВЧ.'],
+['Найвищий ККД серед серійних сонячних панелей мають:',['монокристалічні','полікристалічні','плівкові','аморфні'],'Менше дефектів і меж зерен → менше рекомбінації.'],
+['Опір фоторезистора при освітленні:',['зменшується','збільшується','не змінюється','стає нескінченним'],'Внутрішній фотоефект збільшує концентрацію носіїв.'],
+['Вентильна фотоЕРС виникає:',['у p-n переході без зовнішнього джерела','лише в металах','лише під напругою','при нагріванні'],'Основа сонячних елементів.'],
+['Діод: I<sub>s</sub> = 1 нА, kT/e = 0,026 В, пряма напруга 0,26 В. Струм?',22,'мкА','I = 10⁻⁹(e¹⁰ − 1) ≈ 22 026·10⁻⁹ А ≈ 22 мкА.'],
+['При зворотному зміщенні збіднений шар:',['розширюється','звужується','зникає','не змінюється'],'Поле «витягує» основні носії від переходу.'],
+['Напівпровідниковий терморезистор (NTC) при нагріванні:',['зменшує опір','збільшує опір','не змінює опору','стає надпровідником'],'Росте концентрація носіїв ∝ exp(−E<sub>g</sub>/2kT).']
+]);
+
+T('m01','m','Лінійна алгебра','Матриці та операції над ними',`
+- Запис у застосунку: (1 2; 3 4) — рядки через «;».
+# Добуток
+- AB існує, якщо стовпців A = рядків B (узгоджені): (m×n)(n×p) = m×p.
+= (AB)ᵢⱼ = Σₖ aᵢₖbₖⱼ — i-й рядок A на j-й стовпець B
+- Некомутативний: AB ≠ BA у загальному випадку; асоціативний і дистрибутивний.
+- Дільники нуля: AB = 0 можливо при A, B ≠ 0; A² = 0 при A ≠ 0 (нільпотентна).
+- Діагональні матриці комутують між собою; E та λE комутують з усіма.
+# Транспонування
+= (AB)ᵀ = BᵀAᵀ;   (A + B)ᵀ = Aᵀ + Bᵀ;   (λA)ᵀ = λAᵀ
+- Симетрична: Aᵀ = A. Кососиметрична: Aᵀ = −A (діагональ — нулі). AAᵀ і AᵀA завжди симетричні.
+# Степінь
+= (A + B)² = A² + AB + BA + B²
+- Слід tr A = Σaᵢᵢ; tr(AB) = tr(BA).
+! Формули скороченого множення для матриць не діють, якщо AB ≠ BA.
+! Порядок у (AB)ᵀ — обернений.
+`,[
+['Умова існування AB','кількість стовпців A = кількість рядків B; результат m×p'],
+['Транспонування добутку','(AB)ᵀ = BᵀAᵀ'],
+['(A + B)²','A² + AB + BA + B²'],
+['Кососиметрична матриця','Aᵀ = −A, на діагоналі нулі'],
+['Слід матриці','tr A = Σaᵢᵢ, tr(AB) = tr(BA)']
+],[
+['A має розмір 2×3, B — 3×4. Розмір AB:',['2×4','3×3','4×2','добуток не існує'],'(2×3)(3×4) → 2×4. BA не існує: 4 ≠ 2.'],
+['(AB)ᵀ дорівнює:',['BᵀAᵀ','AᵀBᵀ','BA','(BA)ᵀ'],'Порядок множників обертається.'],
+['A = (1 2; 3 4), B = (0 1; 1 0). Елемент (AB)₁₁?',2,'','Перший рядок A на перший стовпець B: 1·0 + 2·1 = 2.'],
+['(A + B)² для квадратних матриць дорівнює:',['A² + AB + BA + B²','A² + 2AB + B²','A² + B²','(A + B)(B + A) лише при AB = 0'],'2AB лише якщо AB = BA.'],
+['Слід матриці (2 1; 0 5)?',7,'','Сума діагональних: 2 + 5.'],
+['Діагональні елементи кососиметричної матриці:',['нулі','одиниці','довільні','рівні між собою'],'aᵢᵢ = −aᵢᵢ → aᵢᵢ = 0.'],
+['A = (0 1; 0 0). Тоді A²:',['нульова матриця','A','E','(0 0; 1 0)'],'Ненульова матриця, квадрат якої нуль — дільник нуля.'],
+['AB = BA виконується завжди, якщо:',['B = E','A і B квадратні','A і B симетричні','det A ≠ 0'],'Симетричність не гарантує комутативності: (1 0; 0 0)·(0 1; 1 0) ≠ навпаки.'],
+['A = (1 1; 0 1). Елемент (1,2) матриці A¹⁰?',10,'','Aⁿ = (1 n; 0 1) — перевір індукцією.'],
+['Матриця AAᵀ завжди:',['симетрична','кососиметрична','діагональна','одинична'],'(AAᵀ)ᵀ = (Aᵀ)ᵀAᵀ = AAᵀ.']
+]);
+
+T('m02','m','Лінійна алгебра','Визначники, їх обчислення та властивості',`
+= 2×2: |a b; c d| = ad − bc
+- 3×3: правило Саррюса (трикутників) або розклад за рядком/стовпцем.
+= Мінор Mᵢⱼ — визначник без i-го рядка і j-го стовпця;   Aᵢⱼ = (−1)<sup>i+j</sup>Mᵢⱼ
+= Розклад: det A = Σⱼ aᵢⱼAᵢⱼ
+- Теорема анулювання: Σⱼ aᵢⱼA<sub>kj</sub> = 0 при i ≠ k (рядок на доповнення ІНШОГО рядка).
+# Властивості
+- det Aᵀ = det A. Перестановка двох рядків — знак змінюється.
+- Спільний множник рядка виноситься. Два пропорційні (рівні) рядки або нульовий рядок → 0.
+- Додавання до рядка іншого, помноженого на λ, — det не змінюється (основа методу занулення).
+- Трикутна матриця: det = добуток діагоналі.
+= det(AB) = det A·det B;   det(λA) = λⁿ·det A;   det A⁻¹ = 1/det A
+- Метод занулення: перетвореннями отримати в рядку (стовпці) один ненульовий елемент, потім розкласти.
+! det(A + B) ≠ det A + det B.
+! det(λA) — λ у степені порядку n, а не просто λ.
+`,[
+['Алгебраїчне доповнення','Aᵢⱼ = (−1)<sup>i+j</sup>Mᵢⱼ'],
+['Визначник добутку','det(AB) = det A·det B'],
+['Визначник λA (n×n)','λⁿ·det A'],
+['Що не змінює det','додавання до рядка іншого, помноженого на число; транспонування'],
+['Теорема анулювання','Σ aᵢⱼA<sub>kj</sub> = 0 при i ≠ k']
+],[
+['det (2 3; 1 4)?',5,'','2·4 − 3·1 = 5.'],
+['A — матриця 3×3, det A = 2. det(3A):',['54','6','18','9'],'3³·2 = 54. «6» — забули степінь.'],
+['det (1 2 3; 0 4 5; 0 0 6)?',24,'','Трикутна: 1·4·6.'],
+['Переставили два рядки визначника. Він:',['змінить знак','не зміниться','стане нулем','подвоїться'],'Кожна транспозиція — множник −1.'],
+['det (1 2 3; 4 5 6; 7 8 9)?',0,'','R₂ − R₁ = (3 3 3), R₃ − R₂ = (3 3 3) — пропорційні рядки.'],
+['A, B — 3×3, det A = 4, det B = −2. det(AB):',['−8','2','8','−2'],'Мультиплікативність.'],
+['det (2 0 1; 1 3 2; 1 1 4)?',18,'','За 1-м рядком: 2(12 − 2) − 0 + 1(1 − 3) = 20 − 2 = 18.'],
+['Алгебраїчне доповнення A₁₂ для (1 2; 3 4):',['−3','3','−2','4'],'M₁₂ = 3, знак (−1)³ = −1.'],
+['Сума добутків елементів 1-го рядка на алгебраїчні доповнення 2-го рядка:',['0','det A','−det A','1'],'Теорема анулювання: це визначник з двома однаковими рядками.'],
+['det Aᵀ:',['= det A','= −det A','= 1/det A','= (det A)²'],'Рядки і стовпці рівноправні.'],
+['det A = 5. det A⁻¹?',0.2,'','det A·det A⁻¹ = det E = 1.']
+]);
+
+T('m03','m','Лінійна алгебра','Обернена матриця',`
+= A⁻¹ існує ⇔ det A ≠ 0 (матриця невироджена)
+= A⁻¹ = (1/det A)·Ã,   Ã = (Aᵢⱼ)ᵀ — приєднана
+- Aᵢⱼ ставимо на місце (j, i) — транспонування обов\'язкове!
+= 2×2: (a b; c d)⁻¹ = 1/(ad − bc)·(d −b; −c a)
+# Метод елементарних перетворень (Гаусса-Жордана)
+- Записуємо (A | E) і лише рядковими перетвореннями зводимо до (E | A⁻¹).
+# Властивості
+= (AB)⁻¹ = B⁻¹A⁻¹;   (Aᵀ)⁻¹ = (A⁻¹)ᵀ;   (λA)⁻¹ = A⁻¹/λ;   (A⁻¹)⁻¹ = A
+- Діагональна: diag(a, b)⁻¹ = diag(1/a, 1/b). Ортогональна: A⁻¹ = Aᵀ.
+! Найчастіша помилка — забути транспонувати матрицю доповнень. Перевірка: AA⁻¹ = E.
+`,[
+['Обернена 2×2','1/(ad − bc)·(d −b; −c a)'],
+['Обернена через доповнення','A⁻¹ = Ã/det A, Ã — транспонована матриця Aᵢⱼ'],
+['(AB)⁻¹','B⁻¹A⁻¹'],
+['Метод Гаусса-Жордана','(A | E) → (E | A⁻¹), лише рядки'],
+['Умова існування','det A ≠ 0']
+],[
+['(2 1; 5 3)⁻¹ =',['(3 −1; −5 2)','(3 −5; −1 2)','(−3 1; 5 −2)','(2 −1; −5 3)'],'det = 1; міняємо діагональ місцями, біля побічної — мінуси. Другий варіант — зайве транспонування.'],
+['(AB)⁻¹ =',['B⁻¹A⁻¹','A⁻¹B⁻¹','(BA)⁻¹','A⁻¹ + B⁻¹'],'(AB)(B⁻¹A⁻¹) = A·E·A⁻¹ = E.'],
+['Обернена матриця не існує, якщо:',['det A = 0','A симетрична','A трикутна','det A < 0'],'Ділити на det неможливо; рядки лінійно залежні.'],
+['При якому k матриця (k 2; 3 6) не має оберненої?',1,'','det = 6k − 6 = 0.'],
+['Для матриці повороту (ортогональної) A⁻¹ =',['Aᵀ','−A','A','E − A'],'Стовпці ортонормовані: AᵀA = E.'],
+['A = (1 2; 3 4). Елемент (1,2) матриці A⁻¹?',1,'','A⁻¹ = −½·(4 −2; −3 1) = (−2 1; 1,5 −0,5).'],
+['(2A)⁻¹ =',['½A⁻¹','2A⁻¹','A⁻¹','¼A⁻¹'],'(2A)(½A⁻¹) = E.'],
+['Метод Гаусса-Жордана для A⁻¹ дозволяє:',['лише рядкові перетворення','лише стовпцеві','будь-які, змішуючи','лише перестановку рядків'],'Рядкові перетворення = множення зліва на елементарні матриці.'],
+['Обернена до diag(2, 4):',['diag(½, ¼)','diag(−2, −4)','diag(4, 2)','diag(¼, ½)'],'Обертаються кожен діагональний елемент.'],
+['A — 3×3 з det A = 2. det(adj A) (приєднаної):',['4','2','8','½'],'adj A = det A·A⁻¹ → det = 2³·½ = 4 = (det A)ⁿ⁻¹.']
+]);
+
+T('m04','m','Лінійна алгебра','Системи лінійних рівнянь: Крамер, Гаусс, матричний метод',`
+= Матрична форма AX = B;   матричний метод: X = A⁻¹B
+= Крамер: xᵢ = Δᵢ/Δ,   Δᵢ — Δ із заміною i-го стовпця на стовпець B
+- Δ ≠ 0 → єдиний розв\'язок. Δ = 0, хоч одне Δᵢ ≠ 0 → несумісна. Δ = 0 і всі Δᵢ = 0 → Крамер не вирішує (безліч або жодного).
+# Метод Гаусса
+- Прямий хід — східчастий вигляд розширеної матриці; зворотний — підстановка знизу вгору.
+- Працює для будь-яких систем (і неквадратних, і вироджених). Рядок (0 … 0 | b ≠ 0) — несумісна.
+# Термінологія
+- Сумісна — має розв\'язок; визначена — єдиний; однорідна — B = 0 (завжди сумісна: X = 0).
+- Однорідна має нетривіальні розв\'язки ⇔ det A = 0.
+! X = A⁻¹B, а не BA⁻¹ — розміри не узгоджуються.
+`,[
+['Формули Крамера','xᵢ = Δᵢ/Δ'],
+['Матричний метод','X = A⁻¹B'],
+['Нетривіальний розв\'язок однорідної','⇔ det A = 0'],
+['Δ = 0, Δᵢ ≠ 0','система несумісна'],
+['Ознака несумісності в Гауссі','рядок (0 … 0 | b), b ≠ 0']
+],[
+['2x + y = 5, x − y = 1. x = ?',2,'','Додаємо: 3x = 6.'],
+['Однорідна система з det A ≠ 0 має:',['лише тривіальний розв\'язок','безліч розв\'язків','жодного','два розв\'язки'],'X = A⁻¹·0 = 0.'],
+['За Крамером Δ = 0, а Δ₁ ≠ 0. Система:',['несумісна','має єдиний розв\'язок','має безліч розв\'язків','однорідна'],'x₁·Δ = Δ₁ → 0 = Δ₁ ≠ 0 — суперечність.'],
+['x + y + z = 6, y + z = 5, z = 3. x = ?',1,'','Зворотний хід: z = 3, y = 2, x = 1.'],
+['Матричний розв\'язок AX = B:',['X = A⁻¹B','X = BA⁻¹','X = B/A','X = AB⁻¹'],'Множимо зліва на A⁻¹.'],
+['3x + 2y = 7, x + 4y = 9. y = ?',2,'','Δ = 10, Δ<sub>y</sub> = 3·9 − 7·1 = 20.'],
+['Однорідна система має нетривіальні розв\'язки тоді й лише тоді, коли:',['det A = 0','det A ≠ 0','B ≠ 0','A симетрична'],'Інакше лише X = 0.'],
+['При якому a система ax + 2y = 1, 2x + y = 3 не має єдиного розв\'язку?',4,'','Δ = a − 4 = 0. Тоді Δ<sub>x</sub> = 1 − 6 ≠ 0 → несумісна.'],
+['Метод Гаусса застосовний:',['до будь-якої системи','лише при Δ ≠ 0','лише до квадратних','лише до однорідних'],'На відміну від Крамера і матричного методу.']
+]);
+
+T('m05','m','Лінійна алгебра','Ранг матриці. Теорема Кронекера-Капеллі',`
+- Ранг r(A) — найвищий порядок ненульового мінора = кількість ненульових рядків у східчастому вигляді = кількість лінійно незалежних рядків.
+- Базисний мінор — будь-який ненульовий мінор порядку r.
+- Обвідні мінори: знайшли ненульовий мінор порядку k — перевіряємо лише мінори k + 1, що його облямовують.
+- Елементарні перетворення ранг не змінюють.
+= 0 ≤ r(A) ≤ min(m, n);   квадратна: r = n ⇔ det A ≠ 0
+# Кронекер-Капеллі
+= Система сумісна ⇔ r(A) = r(A|B)
+- r = n (невідомих) → єдиний розв\'язок; r < n → безліч, вільних змінних n − r.
+- Однорідна: фундаментальна система розв\'язків (ФСР) з n − r векторів; загальний розв\'язок — їх лінійна комбінація.
+! r(A|B) може бути більшим за r(A) лише на 1.
+`,[
+['Ранг','найвищий порядок ненульового мінора'],
+['Кронекер-Капеллі','сумісна ⇔ r(A) = r(A|B)'],
+['Вільні змінні','n − r'],
+['ФСР однорідної системи','n − r лінійно незалежних розв\'язків'],
+['Межі рангу','r ≤ min(m, n)']
+],[
+['r(A) = 2, r(A|B) = 3. Система:',['несумісна','має єдиний розв\'язок','має безліч розв\'язків','однорідна'],'Кронекер-Капеллі: ранги різні.'],
+['5 невідомих, r(A) = r(A|B) = 3. Кількість вільних змінних?',2,'','n − r = 2.'],
+['Ранг (1 2 3; 2 4 6; 1 0 1)?',2,'','Рядок 2 = 2·рядок 1; рядки 1 і 3 незалежні.'],
+['Найбільший можливий ранг матриці 3×5:',['3','5','15','8'],'r ≤ min(m, n).'],
+['r(A) = r(A|B) = n (невідомих). Система:',['має єдиний розв\'язок','несумісна','має безліч розв\'язків','має n розв\'язків'],'Вільних змінних немає.'],
+['Елементарні перетворення рядків:',['не змінюють ранг','збільшують ранг','зменшують ранг','роблять ранг повним'],'Тому ранг рахують через східчастий вигляд.'],
+['Ранг (1 1; 1 1)?',1,'','Рядки однакові, det = 0, але є ненульовий мінор 1-го порядку.'],
+['Кількість векторів у ФСР однорідної системи:',['n − r','r','n','m − r'],'Розмірність простору розв\'язків.'],
+['Ранг невиродженої n×n матриці:',['n','n − 1','0','1'],'det ≠ 0 — це і є ненульовий мінор порядку n.']
+]);
+
+T('m06','m','Векторна алгебра','Вектори. Лінійні операції',`
+- Вільний вектор: рівні — однакові довжина й напрям. Колінеарні — на паралельних прямих; компланарні — паралельні одній площині.
+= A<span class="vec">B</span> = (x<sub>B</sub> − x<sub>A</sub>, y<sub>B</sub> − y<sub>A</sub>, z<sub>B</sub> − z<sub>A</sub>);   |<span class="vec">a</span>| = √(x² + y² + z²)
+= Орт: <span class="vec">a</span>⁰ = <span class="vec">a</span>/|<span class="vec">a</span>| = (cosα, cosβ, cosγ);   cos²α + cos²β + cos²γ = 1
+- Колінеарність: <span class="vec">a</span> = λ<span class="vec">b</span> ⇔ координати пропорційні.
+# Лінійна залежність, базис
+- λ₁<span class="vec">a</span>₁ + … + λₙ<span class="vec">a</span>ₙ = <span class="vec">0</span> з не всіма λ = 0 → залежні.
+- У R³ будь-які 4 вектори залежні; 3 вектори — базис ⇔ некомпланарні (мішаний добуток ≠ 0).
+- Координати вектора — коефіцієнти розкладу за базисом.
+= Проекція: пр<sub>l</sub><span class="vec">a</span> = |<span class="vec">a</span>|·cosφ
+= Поділ відрізка у відношенні λ: x = (x₁ + λx₂)/(1 + λ);   середина: x = (x₁ + x₂)/2
+! Кути з осями не довільні: сума квадратів косинусів = 1.
+`,[
+['Довжина вектора','|<span class="vec">a</span>| = √(x² + y² + z²)'],
+['Напрямні косинуси','cos²α + cos²β + cos²γ = 1'],
+['Умова колінеарності','x₁/x₂ = y₁/y₂ = z₁/z₂'],
+['Базис R³','три некомпланарні вектори'],
+['Поділ відрізка','x = (x₁ + λx₂)/(1 + λ)']
+],[
+['|(2, −1, 2)|?',3,'','√(4 + 1 + 4) = 3.'],
+['Вектори (2, 4, −6) і (−1, −2, 3):',['колінеарні, протилежно напрямлені','колінеарні, однаково напрямлені','перпендикулярні','неколінеарні'],'Перший = −2·другий.'],
+['Чи може вектор утворювати з осями кути 45°, 45°, 45°?',['ні','так','лише одиничний','лише в лівій системі'],'3·(√2/2)² = 1,5 ≠ 1.'],
+['A(1, 2, 3), B(3, 6, −1). y-координата середини AB?',4,'','(2 + 6)/2 = 4.'],
+['Чотири вектори в R³:',['завжди лінійно залежні','завжди незалежні','незалежні, якщо попарно неколінеарні','утворюють базис'],'Розмірність простору — 3.'],
+['Орт вектора (3, 0, 4):',['(0,6; 0; 0,8)','(3; 0; 4)','(1; 0; 1)','(0,3; 0; 0,4)'],'|a| = 5, ділимо кожну координату.'],
+['При якому m вектори (1, m, 2) і (2, 4, 4) колінеарні?',2,'','1/2 = m/4 = 2/4 → m = 2.'],
+['Базис у R³ утворюють три вектори, якщо вони:',['некомпланарні','попарно неколінеарні','одиничні','попарно перпендикулярні обов\'язково'],'Перпендикулярність не обов\'язкова; попарна неколінеарність не виключає компланарності.'],
+['Проекція вектора довжиною 6 на вісь, з якою він утворює 120°?',-3,'','6·cos120° = −3.']
+]);
+
+T('m07','m','Векторна алгебра','Скалярний, векторний, мішаний добутки',`
+# Скалярний
+= <span class="vec">a</span>·<span class="vec">b</span> = |a||b|cosφ = x₁x₂ + y₁y₂ + z₁z₂
+- <span class="vec">a</span> ⟂ <span class="vec">b</span> ⇔ <span class="vec">a</span>·<span class="vec">b</span> = 0; <span class="vec">a</span>·<span class="vec">a</span> = |a|²; пр<sub>b</sub><span class="vec">a</span> = <span class="vec">a</span>·<span class="vec">b</span>/|b|. Фізика: робота A = <span class="vec">F</span>·<span class="vec">s</span>.
+# Векторний
+= <span class="vec">a</span> × <span class="vec">b</span> = |i j k; x₁ y₁ z₁; x₂ y₂ z₂|;   |<span class="vec">a</span> × <span class="vec">b</span>| = |a||b|sinφ = S<sub>паралелограма</sub>
+- Перпендикулярний до <span class="vec">a</span> і <span class="vec">b</span>; (<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">a</span>×<span class="vec">b</span>) — права трійка.
+- <span class="vec">b</span> × <span class="vec">a</span> = −<span class="vec">a</span> × <span class="vec">b</span>; <span class="vec">a</span> × <span class="vec">a</span> = 0; колінеарні ⇔ <span class="vec">a</span> × <span class="vec">b</span> = 0. Фізика: момент сили <span class="vec">M</span> = <span class="vec">r</span> × <span class="vec">F</span>.
+= S<sub>трикутника</sub> = ½|<span class="vec">a</span> × <span class="vec">b</span>|
+# Мішаний
+= (<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">c</span>) = (<span class="vec">a</span> × <span class="vec">b</span>)·<span class="vec">c</span> = det координат
+= V<sub>паралелепіпеда</sub> = |(<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">c</span>)|;   V<sub>тетраедра</sub> = |(<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">c</span>)|/6
+- Компланарні ⇔ (<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">c</span>) = 0. Циклічна перестановка не змінює знака; перестановка двох — змінює.
+! Векторний добуток неасоціативний: (<span class="vec">a</span> × <span class="vec">b</span>) × <span class="vec">c</span> ≠ <span class="vec">a</span> × (<span class="vec">b</span> × <span class="vec">c</span>).
+`,[
+['Скалярний добуток','x₁x₂ + y₁y₂ + z₁z₂ = |a||b|cosφ'],
+['Модуль векторного добутку','|a||b|sinφ — площа паралелограма'],
+['Мішаний добуток','det з координат; |…| = V паралелепіпеда'],
+['Об\'єм тетраедра','|(<span class="vec">a</span>, <span class="vec">b</span>, <span class="vec">c</span>)|/6'],
+['Умови','⟂: a·b = 0; ∥: a×b = 0; компланарні: (a,b,c) = 0']
+],[
+['(1, 2, 3)·(4, −5, 6)?',12,'','4 − 10 + 18 = 12.'],
+['Площа трикутника, побудованого на <span class="vec">a</span> = (1, 0, 0), <span class="vec">b</span> = (0, 2, 0)?',1,'','|a × b| = 2, трикутник — половина.'],
+['Об\'єм паралелепіпеда на (1,0,0), (0,2,0), (1,1,3)?',6,'','det = 1·(2·3 − 0·1) = 6.'],
+['<span class="vec">b</span> × <span class="vec">a</span> =',['−<span class="vec">a</span> × <span class="vec">b</span>','<span class="vec">a</span> × <span class="vec">b</span>','0','<span class="vec">a</span>·<span class="vec">b</span>'],'Антикомутативність.'],
+['При якому m вектори (1, m, 2) і (3, 1, −1) перпендикулярні?',-1,'','3 + m − 2 = 0.'],
+['|a| = 2, |b| = 3, кут 60°. |<span class="vec">a</span> × <span class="vec">b</span>|?',5.2,'','6·sin60° ≈ 5,2. (6·cos60° = 3 — це скалярний.)'],
+['Три вектори компланарні тоді й лише тоді, коли:',['мішаний добуток = 0','скалярні добутки = 0','векторний добуток будь-яких двох = 0','вони одиничні'],'Об\'єм паралелепіпеда нульовий.'],
+['(<span class="vec">a</span> + <span class="vec">b</span>)·(<span class="vec">a</span> − <span class="vec">b</span>) =',['|a|² − |b|²','|a − b|²','0 завжди','2<span class="vec">a</span>·<span class="vec">b</span>'],'Скалярний добуток комутативний — середні члени скорочуються.'],
+['(<span class="vec">i</span> × <span class="vec">j</span>)·<span class="vec">k</span> =',['1','0','−1','<span class="vec">k</span>'],'i × j = k, k·k = 1.'],
+['Об\'єм тетраедра на (1,0,0), (0,2,0), (1,1,3)?',1,'','6/6 = 1.']
+]);
+
+T('m08','m','Аналітична геометрія','Пряма на площині',`
+= Загальне: Ax + By + C = 0,   <span class="vec">n</span> = (A, B) — нормаль,   <span class="vec">s</span> = (−B, A) — напрямний
+= З кутовим коефіцієнтом: y = kx + b,   k = tgα
+= Через точку з нормаллю: A(x − x₀) + B(y − y₀) = 0
+= Канонічне: (x − x₀)/m = (y − y₀)/n;   параметричне: x = x₀ + mt, y = y₀ + nt
+= Через дві точки: (x − x₁)/(x₂ − x₁) = (y − y₁)/(y₂ − y₁)
+= У відрізках: x/a + y/b = 1
+# Взаємне розміщення
+= tgφ = |(k₂ − k₁)/(1 + k₁k₂)|;   cosφ = |<span class="vec">n</span>₁·<span class="vec">n</span>₂|/(|n₁||n₂|)
+- ∥: k₁ = k₂ (A₁/A₂ = B₁/B₂ ≠ C₁/C₂). ⟂: k₁k₂ = −1 (A₁A₂ + B₁B₂ = 0).
+= Відстань від точки: d = |Ax₀ + By₀ + C|/√(A² + B²)
+- Відстань між паралельними Ax + By + C₁ = 0 і Ax + By + C₂ = 0: |C₁ − C₂|/√(A² + B²).
+! Вертикальна пряма x = a не має кутового коефіцієнта.
+`,[
+['Відстань від точки до прямої','|Ax₀ + By₀ + C|/√(A² + B²)'],
+['Кут між прямими','tgφ = |(k₂ − k₁)/(1 + k₁k₂)|'],
+['Умова перпендикулярності','k₁k₂ = −1'],
+['Рівняння у відрізках','x/a + y/b = 1'],
+['Нормаль і напрямний для Ax + By + C = 0','<span class="vec">n</span> = (A, B), <span class="vec">s</span> = (−B, A)']
+],[
+['Відстань від точки (1, 2) до прямої 3x + 4y − 1 = 0?',2,'','|3 + 8 − 1|/5 = 2.'],
+['Кутовий коефіцієнт прямої, перпендикулярної до y = 2x + 1:',['−½','½','−2','2'],'k₁k₂ = −1.'],
+['Пряма x/3 + y/(−2) = 1 відтинає на осях:',['3 на Ox і −2 на Oy','−2 на Ox і 3 на Oy','3 і 2','⅓ і −½'],'Знаменники — це відрізки.'],
+['Вектор нормалі прямої 2x − 5y + 7 = 0:',['(2, −5)','(5, 2)','(−5, 2)','(2, 7)'],'Коефіцієнти при x і y. (5, 2) — напрямний.'],
+['Кут між прямими y = x і y = −x (у градусах)?',90,'°','k₁k₂ = −1.'],
+['Кутовий коефіцієнт прямої через (1, 1) і (3, 5)?',2,'','k = (5 − 1)/(3 − 1).'],
+['Прямі 2x + 3y = 1 і 4x + 6y = 5:',['паралельні','перпендикулярні','збігаються','перетинаються під 45°'],'Коефіцієнти пропорційні, вільні члени — ні.'],
+['Відстань між прямими 3x + 4y = 0 і 3x + 4y − 10 = 0?',2,'','|0 − (−10)|/5 = 2.'],
+['Напрямний вектор прямої 3x − y + 2 = 0:',['(1, 3)','(3, −1)','(3, 1)','(−1, 3)'],'<span class="vec">s</span> = (−B, A) = (1, 3); перевірка: <span class="vec">n</span>·<span class="vec">s</span> = 3 − 3 = 0.']
+]);
+
+T('m09','m','Аналітична геометрія','Площина і пряма в просторі',`
+# Площина
+= Через точку ⟂ <span class="vec">n</span>: A(x − x₀) + B(y − y₀) + C(z − z₀) = 0;   загальне Ax + By + Cz + D = 0
+= Через точку ∥ двом векторам <span class="vec">a</span>, <span class="vec">b</span>: <span class="vec">n</span> = <span class="vec">a</span> × <span class="vec">b</span> (або визначник = 0)
+= Через три точки: |x−x₁ y−y₁ z−z₁; x₂−x₁ y₂−y₁ z₂−z₁; x₃−x₁ y₃−y₁ z₃−z₁| = 0
+= Кут: cosφ = |<span class="vec">n</span>₁·<span class="vec">n</span>₂|/(|n₁||n₂|);   відстань d = |Ax₀ + By₀ + Cz₀ + D|/√(A² + B² + C²)
+- Неповні рівняння: D = 0 — через початок; A = 0 — ∥ Ox; A = D = 0 — містить Ox; A = B = 0 — ∥ Oxy (z = const).
+# Пряма
+= Канонічне: (x − x₀)/m = (y − y₀)/n = (z − z₀)/p;   параметричне: x = x₀ + mt, …
+- Загальне — перетин двох площин; напрямний <span class="vec">s</span> = <span class="vec">n</span>₁ × <span class="vec">n</span>₂.
+# Пряма і площина
+= sinφ = |<span class="vec">s</span>·<span class="vec">n</span>|/(|s||n|)
+- ∥ площині: <span class="vec">s</span>·<span class="vec">n</span> = 0 (якщо ще й точка прямої в площині — лежить у ній). ⟂ площині: <span class="vec">s</span> ∥ <span class="vec">n</span>.
+! Кут пряма–площина рахують через sin: кут між <span class="vec">s</span> і <span class="vec">n</span> доповнює його до 90°.
+`,[
+['Відстань від точки до площини','|Ax₀ + By₀ + Cz₀ + D|/√(A² + B² + C²)'],
+['Кут пряма–площина','sinφ = |<span class="vec">s</span>·<span class="vec">n</span>|/(|s||n|)'],
+['Напрямний прямої перетину площин','<span class="vec">s</span> = <span class="vec">n</span>₁ × <span class="vec">n</span>₂'],
+['Площина у відрізках','x/a + y/b + z/c = 1'],
+['Неповні рівняння','D = 0 — через O; A = 0 — ∥ Ox; A = D = 0 — містить Ox']
+],[
+['Відстань від (1, 1, 1) до площини x + 2y + 2z − 2 = 0?',1,'','|1 + 2 + 2 − 2|/3 = 1.'],
+['Площина 2y − 3z = 0:',['проходить через вісь Ox','паралельна Oxy','перпендикулярна Ox','проходить через Oz'],'A = 0 (∥ Ox) і D = 0 (через O) → містить Ox.'],
+['Напрямний вектор прямої (x − 1)/2 = y/(−1) = (z + 3)/4:',['(2, −1, 4)','(1, 0, −3)','(−1, 0, 3)','(2, 1, 4)'],'Знаменники. (1, 0, −3) — точка.'],
+['Площини x + y + z = 1 і 2x + 2y + 2z = 5:',['паралельні','збігаються','перпендикулярні','перетинаються під 60°'],'Нормалі колінеарні, D не пропорційні.'],
+['Кут між площинами x = 0 і y = 0 (у градусах)?',90,'°','<span class="vec">n</span>₁·<span class="vec">n</span>₂ = (1,0,0)·(0,1,0) = 0.'],
+['Пряма з <span class="vec">s</span> = (1, 2, −1) і площина з <span class="vec">n</span> = (1, 0, 1):',['паралельні (або пряма лежить у площині)','перпендикулярні','перетинаються під 45°','мимобіжні'],'<span class="vec">s</span>·<span class="vec">n</span> = 1 − 1 = 0.'],
+['Площина z = 5:',['паралельна площині Oxy','паралельна Oxz','містить вісь Oz','проходить через початок'],'A = B = 0.'],
+['Площина через (1,0,0), (0,2,0), (0,0,3) у вигляді 6x + 3y + 2z + D = 0. D = ?',-6,'','x/1 + y/2 + z/3 = 1 → ×6.'],
+['Напрямний вектор прямої — перетину площин з нормалями <span class="vec">n</span>₁, <span class="vec">n</span>₂:',['<span class="vec">n</span>₁ × <span class="vec">n</span>₂','<span class="vec">n</span>₁ + <span class="vec">n</span>₂','<span class="vec">n</span>₁·<span class="vec">n</span>₂','<span class="vec">n</span>₁ − <span class="vec">n</span>₂'],'Він ⟂ обом нормалям.']
+]);
+
+T('m10','m','Аналітична геометрія','Криві другого порядку',`
+= Коло: (x − a)² + (y − b)² = R²
+= Еліпс: x²/a² + y²/b² = 1 (a > b);   c² = a² − b²;   e = c/a < 1;   r₁ + r₂ = 2a
+= Гіпербола: x²/a² − y²/b² = 1;   c² = a² + b²;   e > 1;   |r₁ − r₂| = 2a;   асимптоти y = ±(b/a)x
+= Парабола: y² = 2px;   фокус (p/2, 0);   директриса x = −p/2;   e = 1
+- Характеристичні властивості: еліпс — сума відстаней до фокусів стала; гіпербола — модуль різниці; парабола — відстань до фокуса = відстані до директриси.
+- Директоріальна властивість: r/d = e для всіх трьох (директриси еліпса/гіперболи x = ±a/e).
+- Загальне рівняння → канонічне: виділення повних квадратів.
+- Будівництво: параболічні арки й мости, еліптичні склепіння, гіперболоїдні градирні.
+! У гіперболи c² = a² + b², у еліпса c² = a² − b².
+`,[
+['Еліпс','x²/a² + y²/b² = 1, c² = a² − b², e = c/a < 1'],
+['Гіпербола','x²/a² − y²/b² = 1, c² = a² + b², асимптоти y = ±bx/a'],
+['Парабола y² = 2px','фокус (p/2; 0), директриса x = −p/2'],
+['Ексцентриситет','коло 0; еліпс < 1; парабола 1; гіпербола > 1'],
+['Директоріальна властивість','r/d = e']
+],[
+['Ексцентриситет еліпса x²/25 + y²/9 = 1?',0.8,'','c = √(25 − 9) = 4, e = 4/5.'],
+['Абсциса фокуса параболи y² = 8x?',2,'','2p = 8 → p = 4, фокус (2, 0).'],
+['Асимптоти гіперболи x²/16 − y²/9 = 1:',['y = ±¾x','y = ±(4/3)x','y = ±(9/16)x','y = ±3x'],'y = ±(b/a)x, b = 3, a = 4.'],
+['x² + y² − 4x + 6y = 3 — це:',['коло з центром (2, −3), R = 4','коло з центром (−2, 3), R = 4','коло з центром (2, −3), R = √3','еліпс'],'(x − 2)² + (y + 3)² = 3 + 4 + 9 = 16.'],
+['Крива з ексцентриситетом e > 1:',['гіпербола','еліпс','парабола','коло'],'e = c/a, у гіперболи c > a.'],
+['Сума відстаней від точки еліпса x²/25 + y²/9 = 1 до фокусів?',10,'','2a = 10.'],
+['Гіпербола x²/9 − y²/16 = 1. Чому дорівнює c?',5,'','c² = 9 + 16 = 25. Пастка: віднімати, як в еліпсі.'],
+['4x² + 9y² = 36 — це:',['еліпс з півосями 3 і 2','еліпс з півосями 9 і 4','гіпербола','коло радіуса 6'],'Ділимо на 36: x²/9 + y²/4 = 1.'],
+['Директриса параболи y² = 8x:',['x = −2','x = 2','y = −2','x = −4'],'x = −p/2, p = 4.']
+]);
+
+T('m11','m','Аналітична геометрія','Поверхні. Полярні координати',`
+# Полярні координати
+= x = r·cosφ,   y = r·sinφ;   r² = x² + y²,   tgφ = y/x
+= Криві 2-го порядку (фокус у полюсі): r = p/(1 − e·cosφ)
+- r = a — коло; r = 2a·cosφ — коло через полюс з центром (a, 0).
+- Параметричне задання: x = x(t), y = y(t); еліпс: x = a·cos t, y = b·sin t.
+# Поверхні 2-го порядку
+- Циліндрична: у рівнянні немає однієї змінної (x² + y² = R² у просторі — циліндр!).
+= Сфера: (x − a)² + (y − b)² + (z − c)² = R²
+= Еліпсоїд: x²/a² + y²/b² + z²/c² = 1
+= Однопорожнинний гіперболоїд: x²/a² + y²/b² − z²/c² = 1 (один «мінус»)
+= Двопорожнинний: x²/a² + y²/b² − z²/c² = −1
+= Конус: x²/a² + y²/b² − z²/c² = 0
+= Еліптичний параболоїд: z = x²/a² + y²/b²;   гіперболічний («сідло»): z = x²/a² − y²/b²
+- Лінійчаті (складаються з прямих): однопорожнинний гіперболоїд (вежа Шухова, градирні) і гіперболічний параболоїд (покрівлі-оболонки).
+! Тип поверхні розпізнають за перерізами площинами x, y, z = const.
+`,[
+['Перехід з полярних','x = r cosφ, y = r sinφ'],
+['Однопорожнинний гіперболоїд','x²/a² + y²/b² − z²/c² = 1'],
+['Двопорожнинний гіперболоїд','x²/a² + y²/b² − z²/c² = −1'],
+['Конус','x²/a² + y²/b² − z²/c² = 0'],
+['Гіперболічний параболоїд','z = x²/a² − y²/b² (сідло)'],
+['Крива 2-го порядку в полярних','r = p/(1 − e cosφ)']
+],[
+['Рівняння x² + y² = 4 у просторі задає:',['циліндр','коло','сферу','конус'],'z — довільне, коло «протягується» вздовж Oz.'],
+['x² + y² − z² = 1:',['однопорожнинний гіперболоїд','двопорожнинний гіперболоїд','конус','сфера'],'Один мінус, права частина +1.'],
+['z = x² − y²:',['гіперболічний параболоїд','еліптичний параболоїд','конус','гіперболоїд'],'Перерізи z = c — гіперболи; x = c, y = c — параболи різного напрямку.'],
+['r = 2cosφ у декартових координатах:',['коло з центром (1, 0), R = 1','коло з центром (0, 0), R = 2','пряма x = 2','парабола'],'Множимо на r: x² + y² = 2x.'],
+['Точка (r = 2, φ = π/3). Абсциса x?',1,'','x = 2·cos60° = 1.'],
+['x² + y² − z² = 0:',['конус','циліндр','однопорожнинний гіперболоїд','параболоїд'],'Права частина нуль.'],
+['Лінійчатими є:',['однопорожнинний гіперболоїд і гіперболічний параболоїд','сфера й еліпсоїд','двопорожнинний гіперболоїд','еліптичний параболоїд'],'Через кожну точку проходять дві прямі — тому конструкції з прямих балок.'],
+['Радіус сфери x² + y² + z² − 2x + 4y = 4?',3,'','(x − 1)² + (y + 2)² + z² = 4 + 1 + 4 = 9.'],
+['r = 1/(1 − cosφ) — це:',['парабола','еліпс','гіпербола','коло'],'e = 1.'],
+['x²/4 + y²/9 + z² = 1:',['еліпсоїд','сфера','гіперболоїд','конус'],'Усі знаки плюс, різні півосі.']
+]);
+
+T('m12','m','Границі','Числові послідовності. Границя послідовності',`
+= lim aₙ = a ⇔ ∀ε > 0 ∃N: |aₙ − a| < ε ∀n > N
+- Збіжна → обмежена (обернене хибне: (−1)ⁿ). Вейєрштрасс: монотонна й обмежена → збіжна.
+- Нескінченно мала × обмежена = н.м.; 1/(н.в.) = н.м.
+# Еталонні границі
+= (1 + 1/n)ⁿ → e;   ⁿ√n → 1;   ⁿ√a → 1 (a > 0);   qⁿ → 0 (|q| < 1)
+= (1 + a/n)ⁿ → eᵃ
+- Ієрархія росту: ln n ≪ nᵏ ≪ aⁿ (a > 1) ≪ n! ≪ nⁿ.
+# Прийоми
+- Відношення многочленів: ділимо на старший степінь → дивимось на старші коефіцієнти.
+- ∞ − ∞ з коренями: множимо на спряжене.
+- ⁿ√(aⁿ + bⁿ) → max(a, b).
+! Невизначеності: ∞/∞, 0/0, ∞ − ∞, 0·∞, 1^∞, 0⁰, ∞⁰. Вираз 1ⁿ → 1, але (1 + 1/n)ⁿ — це 1^∞, і він → e.
+`,[
+['Друга чудова (послідовність)','(1 + a/n)ⁿ → eᵃ'],
+['Теорема Вейєрштрасса','монотонна + обмежена → збіжна'],
+['Ієрархія росту','ln n ≪ nᵏ ≪ aⁿ ≪ n! ≪ nⁿ'],
+['Корінь n-го степеня','ⁿ√n → 1; ⁿ√(aⁿ + bⁿ) → max(a, b)'],
+['Різниця коренів','множ на спряжене: √(n² + n) − n → ½']
+],[
+['lim (3n² + 1)/(2n² − n)?',1.5,'','Старші коефіцієнти: 3/2.'],
+['lim (1 + 2/n)ⁿ?',7.389,'','e² ≈ 7,389.'],
+['Послідовність aₙ = (−1)ⁿ:',['обмежена, але розбіжна','збіжна до 0','необмежена','монотонна'],'Збіжність → обмеженість, але не навпаки.'],
+['lim (√(n² + n) − n)?',0.5,'','= n/(√(n² + n) + n) → 1/2.'],
+['Що росте найшвидше при n → ∞?',['n!','2ⁿ','n¹⁰⁰','eⁿ'],'n! зрештою обганяє будь-яку показникову aⁿ.'],
+['Монотонна обмежена послідовність:',['завжди збіжна','може бути розбіжною','завжди стала','збігається до 0'],'Теорема Вейєрштрасса.'],
+['lim ⁿ√(3ⁿ + 2ⁿ)?',3,'','= 3·ⁿ√(1 + (2/3)ⁿ) → 3.'],
+['lim (n/(n + 1))ⁿ?',0.368,'','= 1/(1 + 1/n)ⁿ → 1/e ≈ 0,368.'],
+['lim n·sin(1/n)?',['1','0','∞','не існує'],'sin(1/n) ~ 1/n.']
+]);
+
+T('m13','m','Границі','Функція. Основні елементарні функції',`
+# Область визначення
+- Знаменник ≠ 0; під коренем парного степеня ≥ 0; під логарифмом > 0; arcsin, arccos: аргумент ∈ [−1, 1].
+# Властивості
+- Парна: f(−x) = f(x), симетрія відносно Oy. Непарна: f(−x) = −f(x), симетрія відносно O. Область має бути симетричною.
+- Обернена існує для строго монотонних; графік симетричний відносно y = x.
+# Обернені тригонометричні
+= arcsin: [−1, 1] → [−π/2, π/2];   arccos: [−1, 1] → [0, π];   arctg: R → (−π/2, π/2)
+= arcsin x + arccos x = π/2;   arccos(−x) = π − arccos x
+# Перетворення графіків
+- f(x − a) — зсув вправо на a; f(x + a) — вліво. f(x) + b — вгору.
+- f(kx) — стиск уздовж Ox у k разів; k·f(x) — розтяг уздовж Oy.
+- −f(x) — відображення відносно Ox; f(−x) — відносно Oy.
+- |f(x)| — частини під Ox відображаються вгору; f(|x|) — права частина дзеркалиться вліво.
+- Складна функція f(g(x)); неявна F(x, y) = 0.
+! arcsin(sin x) = x лише для x ∈ [−π/2, π/2].
+`,[
+['Області значень arcsin / arccos / arctg','[−π/2, π/2] / [0, π] / (−π/2, π/2)'],
+['arcsin x + arccos x','π/2'],
+['Парність','f(−x) = f(x); непарність f(−x) = −f(x)'],
+['f(x − a)','зсув графіка вправо на a'],
+['|f(x)| і f(|x|)','|f| — нижнє вгору; f(|x|) — праве дзеркалиться']
+],[
+['Область визначення y = √(4 − x²) + ln x:',['(0; 2]','[−2; 2]','(0; +∞)','[0; 2]'],'Перетин [−2; 2] і x > 0.'],
+['f(x) = x³ + sin x:',['непарна','парна','ні парна, ні непарна','періодична'],'Сума непарних — непарна.'],
+['arcsin(sin(5π/6))?',0.5236,'','sin(5π/6) = ½ → arcsin ½ = π/6 ≈ 0,524. Не 5π/6 — воно поза [−π/2, π/2].'],
+['Графік y = f(x + 2) отримують з y = f(x) зсувом:',['вліво на 2','вправо на 2','вгору на 2','вниз на 2'],'Значення f(0) тепер досягається при x = −2.'],
+['Обернена до y = 2x + 3:',['y = (x − 3)/2','y = 1/(2x + 3)','y = 2x − 3','y = (x + 3)/2'],'Виражаємо x і міняємо позначення. Обернена ≠ 1/f.'],
+['Множина значень arctg x:',['(−π/2; π/2)','[−π/2; π/2]','(0; π)','R'],'Межі не досягаються — горизонтальні асимптоти.'],
+['f(x) = x² + x:',['ні парна, ні непарна','парна','непарна','і парна, і непарна'],'f(−x) = x² − x.'],
+['arccos(−½) у градусах?',120,'°','π − arccos ½ = 180° − 60°.'],
+['Графік y = |f(x)|:',['частини під Ox відображаються вгору','права частина дзеркалиться вліво','весь графік відображається','зсувається вгору'],'Друге — це f(|x|).']
+]);
+
+T('m14','m','Границі','Границя функції. Неперервність. Точки розриву',`
+- Коші (ε–δ) ≡ Гейне (через послідовності xₙ → x₀).
+- Односторонні f(x₀ − 0), f(x₀ + 0); границя існує ⇔ вони рівні.
+= Перша чудова: lim<sub>x→0</sub> sin x/x = 1
+= Друга чудова: lim<sub>x→∞</sub> (1 + 1/x)ˣ = e;   lim<sub>x→0</sub> (1 + x)<sup>1/x</sup> = e
+= 1^∞: lim f<sup>g</sup> = e<sup>lim g(f − 1)</sup>
+# Неперервність
+= lim<sub>x→x₀</sub> f(x) = f(x₀)
+- Елементарні функції неперервні у своїй області визначення.
+# Класифікація розривів
+- Усувний: f(x₀ − 0) = f(x₀ + 0) ≠ f(x₀) або f(x₀) не визначена (sin x/x в 0).
+- I роду (стрибок): обидві односторонні скінченні, але різні (x/|x| в 0).
+- II роду: хоча б одна нескінченна або не існує (1/x, e<sup>1/x</sup>, sin(1/x) в 0).
+! sin(1/x) обмежена, але в 0 — розрив II роду: границі просто не існує.
+`,[
+['Перша чудова границя','lim sin x/x = 1 (x → 0)'],
+['Друга чудова границя','lim (1 + 1/x)ˣ = e'],
+['Невизначеність 1^∞','e<sup>lim g(f − 1)</sup>'],
+['Усувний розрив','односторонні рівні, але ≠ f(x₀) або f(x₀) немає'],
+['Розрив I / II роду','скінченний стрибок / нескінченна або відсутня одностороння']
+],[
+['lim<sub>x→0</sub> sin5x/x?',5,'','sin5x ~ 5x.'],
+['lim<sub>x→∞</sub> (1 + 3/x)ˣ?',20.09,'','e³ ≈ 20,09.'],
+['f(x) = sin x/x у точці 0:',['усувний розрив','розрив I роду','розрив II роду','неперервна'],'Границя 1 існує, але f(0) не визначена.'],
+['f(x) = 1/x у точці 0:',['розрив II роду','усувний','I роду','неперервна'],'Односторонні границі нескінченні.'],
+['f(x) = x/|x| у точці 0:',['розрив I роду (стрибок)','усувний','II роду','неперервна'],'−1 зліва, +1 справа.'],
+['lim<sub>x→2</sub> (x² − 4)/(x − 2)?',4,'','= x + 2 → 4.'],
+['f(x) = sin(1/x) у точці 0:',['розрив II роду','усувний','I роду','неперервна'],'Коливається між −1 і 1 — односторонніх границь немає.'],
+['lim<sub>x→0</sub> (1 − cos x)/x²?',0.5,'','1 − cos x = 2sin²(x/2) ~ x²/2.'],
+['f(x) = e<sup>1/x</sup> у точці 0:',['розрив II роду','I роду','усувний','неперервна'],'Зліва → 0, справа → ∞.'],
+['lim<sub>x→∞</sub> ((x + 1)/(x − 1))ˣ?',7.389,'','1^∞: x·2/(x − 1) → 2, тож e².']
+]);
+
+T('m15','m','Границі','Нескінченно малі функції. Еквівалентності',`
+- α(x) — нескінченно мала (н.м.) при x → x₀, якщо lim α = 0. f → A ⇔ f = A + α(x).
+# Порівняння
+- lim α/β = 0 — α вищого порядку (α = o(β)); = c ≠ 0 — одного порядку; = 1 — еквівалентні (α ~ β).
+- Порядок k відносно x: lim α/xᵏ = c ≠ 0.
+# Таблиця еквівалентностей (x → 0)
+= sin x ~ tg x ~ arcsin x ~ arctg x ~ ln(1 + x) ~ eˣ − 1 ~ x
+= 1 − cos x ~ x²/2;   aˣ − 1 ~ x·ln a;   (1 + x)ᵏ − 1 ~ kx;   logₐ(1 + x) ~ x/ln a
+- Замість x може стояти будь-яка н.м.: sin(3x²) ~ 3x².
+- У границі добутку або частки множник можна замінити еквівалентним.
+! У сумі/різниці замінювати не можна: tg x − sin x ≠ x − x = 0. Насправді tg x − sin x ~ x³/2.
+`,[
+['Базові еквівалентності','sin x ~ tg x ~ arcsin x ~ arctg x ~ ln(1+x) ~ eˣ − 1 ~ x'],
+['1 − cos x','~ x²/2'],
+['(1 + x)ᵏ − 1','~ kx; √(1+x) − 1 ~ x/2'],
+['aˣ − 1','~ x ln a'],
+['tg x − sin x','~ x³/2 (заміна в різниці — помилка)']
+],[
+['lim<sub>x→0</sub> ln(1 + 3x)/sin2x?',1.5,'','3x/2x.'],
+['lim<sub>x→0</sub> (e<sup>2x</sup> − 1)/tg x?',2,'','2x/x.'],
+['lim<sub>x→0</sub> (tg x − sin x)/x³?',0.5,'','tg x(1 − cos x) ~ x·x²/2.'],
+['lim<sub>x→0</sub> (√(1 + x) − 1)/x?',0.5,'','(1 + x)<sup>½</sup> − 1 ~ x/2.'],
+['1 − cos x порівняно з x при x → 0:',['н.м. вищого порядку','того самого порядку','еквівалентна','нижчого порядку'],'~ x²/2, а x²/x → 0.'],
+['lim<sub>x→0</sub> (2ˣ − 1)/x?',0.693,'','ln 2.'],
+['Чи можна замінювати н.м. еквівалентними в сумі чи різниці?',['ні, в загальному випадку','так, завжди','лише в сумі','лише для sin'],'Головні члени можуть скоротитися, а значуща частина — в залишку.'],
+['lim<sub>x→0</sub> arcsin4x/arctg2x?',2,'','4x/2x.'],
+['Порядок малості x² + x³ відносно x при x → 0:',['2','3','1','5'],'Визначає молодший степінь.']
+]);
+
+T('m16','m','Диференціальне числення','Похідна. Правила диференціювання',`
+= f′(x) = lim<sub>Δx→0</sub> Δy/Δx;   геометрично — tg кута дотичної; фізично — швидкість
+= (uv)′ = u′v + uv′;   (u/v)′ = (u′v − uv′)/v²;   (f(g(x)))′ = f′(g)·g′
+= Обернена: x′<sub>y</sub> = 1/y′<sub>x</sub>
+= Параметрична: y′<sub>x</sub> = y′<sub>t</sub>/x′<sub>t</sub>
+- Неявна F(x, y) = 0: диференціюємо обидві частини по x, вважаючи y = y(x); або y′ = −F′<sub>x</sub>/F′<sub>y</sub>.
+= Логарифмічне диференціювання: (uᵛ)′ = uᵛ(v′·ln u + v·u′/u)
+= Дотична: y − y₀ = f′(x₀)(x − x₀);   нормаль: y − y₀ = −(x − x₀)/f′(x₀)
+# Таблиця (вибране)
+= (aˣ)′ = aˣ ln a;   (logₐx)′ = 1/(x ln a);   (tg x)′ = 1/cos²x;   (ctg x)′ = −1/sin²x
+= (arcsin x)′ = 1/√(1 − x²);   (arccos x)′ = −1/√(1 − x²);   (arctg x)′ = 1/(1 + x²)
+! Неперервність не гарантує диференційовності: |x| в 0.
+! xˣ — ні степенева, ні показникова: тільки через логарифм.
+`,[
+['Похідна частки','(u′v − uv′)/v²'],
+['Параметрична похідна','y′<sub>x</sub> = y′<sub>t</sub>/x′<sub>t</sub>'],
+['Неявна функція','y′ = −F′<sub>x</sub>/F′<sub>y</sub>'],
+['Рівняння дотичної','y − y₀ = f′(x₀)(x − x₀)'],
+['(arctg x)′ і (arcsin x)′','1/(1 + x²) і 1/√(1 − x²)'],
+['(xˣ)′','xˣ(ln x + 1)']
+],[
+['f(x) = x³. f′(2)?',12,'','3x² = 12.'],
+['(sin²x)′ =',['sin2x','2sin x','cos²x','2cos x'],'2sin x·cos x = sin2x. «2sin x» — забули похідну внутрішньої.'],
+['x = t², y = t³. y′<sub>x</sub> при t = 2?',3,'','3t²/(2t) = 1,5t = 3.'],
+['(xˣ)′ =',['xˣ(ln x + 1)','x·xˣ⁻¹','xˣ ln x','xˣ'],'ln y = x ln x → y′/y = ln x + 1.'],
+['x² + y² = 25. y′ у точці (3, 4)?',-0.75,'','2x + 2yy′ = 0 → y′ = −x/y.'],
+['Дотична до y = x² у точці (1, 1):',['y = 2x − 1','y = 2x + 1','y = x','y = −x/2 + 3/2'],'f′(1) = 2. Останнє — нормаль.'],
+['f(x) = |x| у точці 0:',['неперервна, але не диференційовна','диференційовна','розривна','f′(0) = 0'],'Односторонні похідні −1 і 1.'],
+['(arctg x)′ при x = 1?',0.5,'','1/(1 + 1).'],
+['f(x) = e<sup>3x</sup>. f′(0)?',3,'','3e⁰.'],
+['(ln cos x)′ =',['−tg x','tg x','1/cos x','−ctg x'],'(1/cos x)·(−sin x).']
+]);
+
+T('m17','m','Диференціальне числення','Похідні вищих порядків. Диференціал. Тейлор. Лопіталь',`
+# Вищі похідні
+- y″ — прискорення (фізичний зміст).
+= (e<sup>ax</sup>)⁽ⁿ⁾ = aⁿe<sup>ax</sup>;   (sin x)⁽ⁿ⁾ = sin(x + nπ/2);   (cos x)⁽ⁿ⁾ = cos(x + nπ/2)
+= Лейбніц: (uv)⁽ⁿ⁾ = Σ Cₙᵏ u⁽ᵏ⁾v⁽ⁿ⁻ᵏ⁾
+= Параметрична: y″<sub>xx</sub> = (y′<sub>x</sub>)′<sub>t</sub>/x′<sub>t</sub>
+# Диференціал
+= dy = f′(x)dx;   f(x₀ + Δx) ≈ f(x₀) + f′(x₀)Δx
+- d²y = f″dx² — лише якщо x незалежна змінна.
+# Тейлор / Маклорен
+= f(x) = Σ f⁽ᵏ⁾(x₀)(x − x₀)ᵏ/k! + Rₙ
+= eˣ = 1 + x + x²/2! + …;   sin x = x − x³/3! + x⁵/5! − …;   cos x = 1 − x²/2! + x⁴/4! − …
+= ln(1 + x) = x − x²/2 + x³/3 − …;   (1 + x)ᵐ = 1 + mx + m(m − 1)x²/2! + …
+# Лопіталь
+= 0/0 або ∞/∞: lim f/g = lim f′/g′ (якщо остання існує)
+- 0·∞ → дріб; ∞ − ∞ → спільний знаменник; 1^∞, 0⁰, ∞⁰ → логарифмування.
+! Лопіталь — похідні чисельника і знаменника окремо, а не похідна частки.
+`,[
+['Наближення диференціалом','f(x₀ + Δx) ≈ f(x₀) + f′(x₀)Δx'],
+['Маклорен sin x','x − x³/6 + x⁵/120 − …'],
+['Маклорен ln(1 + x)','x − x²/2 + x³/3 − …'],
+['(sin x)⁽ⁿ⁾','sin(x + nπ/2)'],
+['Правило Лопіталя','0/0, ∞/∞: lim f/g = lim f′/g′'],
+['Друга похідна параметрично','(y′<sub>x</sub>)′<sub>t</sub>/x′<sub>t</sub>']
+],[
+['Наближено за допомогою диференціала: √4,04 ≈ ?',2.01,'','2 + 0,04/(2√4) = 2,01.'],
+['f(x) = x⁵. f″(1)?',20,'','20x³.'],
+['lim<sub>x→0</sub> (x − sin x)/x³?',0.1667,'','sin x = x − x³/6 + … → (x³/6)/x³ = 1/6.'],
+['Коефіцієнт при x³ у розкладі sin x за Маклореном:',['−1/6','1/6','−1/3','0'],'−x³/3!.'],
+['lim<sub>x→0+</sub> x·ln x?',0,'','ln x/(1/x) → Лопіталь: (1/x)/(−1/x²) = −x → 0.'],
+['lim<sub>x→∞</sub> x²/eˣ?',0,'','Двічі Лопіталь: 2/eˣ → 0.'],
+['(sin x)⁽¹⁰⁰⁾ =',['sin x','cos x','−sin x','−cos x'],'100·π/2 = 50π — повні оберти.'],
+['lim<sub>x→0+</sub> xˣ?',1,'','eˣ ˡⁿ ˣ, x ln x → 0.'],
+['Правило Лопіталя безпосередньо застосовують до невизначеностей:',['0/0 і ∞/∞','лише 0·∞','1^∞','будь-яких'],'Інші спершу зводять до цих двох.'],
+['y = e<sup>2x</sup>. y⁽⁵⁾(0)?',32,'','2⁵.']
+]);
+
+T('m18','m','Диференціальне числення','Теореми Ферма, Ролля, Лагранжа, Коші',`
+- Ферма: f має локальний екстремум у внутрішній точці x₀ і диференційовна там → f′(x₀) = 0.
+- Ролль: f неперервна на [a, b], диференційовна на (a, b), f(a) = f(b) → ∃c ∈ (a, b): f′(c) = 0.
+= Лагранж: f(b) − f(a) = f′(c)(b − a) — є дотична, паралельна хорді
+= Коші: (f(b) − f(a))/(g(b) − g(a)) = f′(c)/g′(c),   g′ ≠ 0
+- Лагранж — частковий випадок Коші (g = x); Ролль — частковий випадок Лагранжа.
+# Наслідки
+- f′ ≡ 0 на інтервалі → f = const. f′ > 0 → f зростає.
+- Між двома коренями f є корінь f′ (Ролль) → многочлен степеня n з n дійсними коренями має n − 1 коренів похідної.
+- Правило Лопіталя доводиться через теорему Коші.
+! Умови суттєві: |x| на [−1, 1] — f(−1) = f(1), але c з f′(c) = 0 немає (не диференційовна в 0).
+! Ферма — необхідна, не достатня умова: x³ в 0.
+`,[
+['Теорема Ферма','екстремум + диференційовність → f′(x₀) = 0'],
+['Теорема Ролля','f(a) = f(b) → ∃c: f′(c) = 0'],
+['Теорема Лагранжа','f(b) − f(a) = f′(c)(b − a)'],
+['Теорема Коші','Δf/Δg = f′(c)/g′(c)']
+],[
+['Точка c з теореми Лагранжа для f = x² на [0, 2]?',1,'','(4 − 0)/2 = 2 = 2c.'],
+['Чому теорема Ролля не діє для f = |x| на [−1, 1]?',['f не диференційовна в 0','f(−1) ≠ f(1)','f розривна','відрізок не симетричний'],'Решта умов виконана.'],
+['Умова f′(x₀) = 0 для екстремуму:',['необхідна (для диференційовної функції)','достатня','необхідна й достатня','ні те, ні інше'],'x³ — контрприклад достатності.'],
+['Точка c з теореми Лагранжа для f = x³ на [0, 3]?',1.732,'','27/3 = 9 = 3c² → c = √3.'],
+['Геометричний зміст теореми Лагранжа:',['існує дотична, паралельна хорді','функція монотонна','існує горизонтальна дотична','графік опуклий'],'Горизонтальна — Ролль.'],
+['Якщо f′(x) = 0 на інтервалі, то:',['f стала на ньому','f = 0','f лінійна','f має екстремум'],'Наслідок Лагранжа.'],
+['Точка c з теореми Ролля для f = x² − 4x + 3 на [1, 3]?',2,'','f′ = 2x − 4 = 0.'],
+['Теорема Лагранжа отримується з теореми Коші при:',['g(x) = x','g(x) = f(x)','g(x) = 0','g(x) = eˣ'],'g′ = 1, g(b) − g(a) = b − a.'],
+['Скільки коренів має f′ для f = (x − 1)(x − 2)(x − 3)?',2,'','За Роллем — хоча б по одному в (1, 2) і (2, 3); f′ — квадратний многочлен.']
+]);
+
+T('m19','m','Диференціальне числення','Дослідження функції і побудова графіка',`
+# Екстремум
+- Критичні точки: f′ = 0 або не існує.
+- Достатні умови: f′ змінює знак (+ → − max, − → + min); або f′ = 0 і f″ > 0 → min, f″ < 0 → max.
+# Опуклість і перегин
+- f″ > 0 — опукла вниз (∪); f″ < 0 — опукла вгору (∩). Перегин — f″ змінює знак.
+# Асимптоти
+= Вертикальна x = a: lim<sub>x→a</sub> f = ±∞
+= Похила y = kx + b: k = lim f(x)/x,   b = lim (f(x) − kx) (окремо для x → ±∞)
+- k = 0 → горизонтальна.
+# Схема
+- ОВ → парність, періодичність → перетин з осями → асимптоти → f′ (монотонність, екстремуми) → f″ (опуклість, перегин) → графік.
+# Найбільше / найменше на [a, b]
+- Обчислити f у критичних точках усередині і на кінцях; вибрати найбільше і найменше.
+- Прикладні задачі: максимум площі, мінімум матеріалу — складаємо функцію однієї змінної.
+! f″(x₀) = 0 не гарантує перегину (x⁴ в 0 — мінімум).
+`,[
+['Достатня умова екстремуму (f″)','f′ = 0: f″ > 0 → min, f″ < 0 → max'],
+['Опуклість','f″ > 0 — ∪; f″ < 0 — ∩'],
+['Похила асимптота','k = lim f/x, b = lim (f − kx)'],
+['Найбільше на відрізку','порівняти критичні точки і кінці'],
+['Перегин','f″ змінює знак']
+],[
+['f = x³ − 3x. Значення локального максимуму?',2,'','f′ = 3x² − 3 = 0 → x = ±1; max у x = −1: −1 + 3 = 2.'],
+['f = x⁴ у точці 0:',['мінімум, а не перегин','перегин','максимум','немає особливостей'],'f″(0) = 0, але f″ ≥ 0 — знак не змінюється.'],
+['Похила асимптота y = (x² + 1)/x:',['y = x','y = x + 1','y = 1','немає'],'k = 1, b = lim 1/x = 0.'],
+['Абсциса точки перегину f = x³ − 6x²?',2,'','f″ = 6x − 12.'],
+['Найбільше значення x² − 4x на [0, 5]?',5,'','f(0) = 0, f(2) = −4, f(5) = 5. Пастка — шукати лише в критичних точках.'],
+['f″ > 0 на інтервалі означає:',['графік опуклий вниз (∪)','опуклий вгору','функція зростає','функція спадає'],'Про зростання говорить f′.'],
+['Вертикальні асимптоти y = 1/(x² − 1):',['x = ±1','x = 1','x = 0','немає'],'Знаменник 0 в обох точках.'],
+['Огорожа прямокутної ділянки вздовж стіни (три сторони), 40 м сітки. Максимальна площа?',200,'м²','x + 2y = 40, S = y(40 − 2y), max при y = 10.'],
+['f = x·e<sup>−x</sup> має максимум у точці:',['x = 1','x = 0','x = −1','x = e'],'f′ = e<sup>−x</sup>(1 − x).']
+]);
+
+T('m20','m','Функції багатьох змінних','Функції багатьох змінних. Границя, неперервність',`
+- z = f(x, y): область визначення — множина на площині; графік — поверхня.
+- Лінії рівня f(x, y) = C; поверхні рівня u(x, y, z) = C. Приклад: ізотерми, ізобари.
+# Границя
+- (x, y) → (x₀, y₀) будь-яким шляхом — результат має бути однаковим.
+- Перевірка неіснування: підставити y = kx (або y = kx²) — якщо результат залежить від k, границі немає.
+- Зручно переходити до полярних: x = r cosφ, y = r sinφ, r → 0.
+# Неперервність
+= lim f(x, y) = f(x₀, y₀)
+# Прирости
+= Повний: Δz = f(x + Δx, y + Δy) − f(x, y)
+= Частинний: Δₓz = f(x + Δx, y) − f(x, y)
+! Повторні границі можуть існувати й збігатися, а подвійна — ні (xy/(x² + y²)).
+`,[
+['Лінія рівня','f(x, y) = C'],
+['Неіснування границі','підстановка y = kx дає залежність від k'],
+['Повний приріст','Δz = f(x + Δx, y + Δy) − f(x, y)'],
+['Полярна заміна для границі','x = r cosφ, y = r sinφ, r → 0']
+],[
+['Лінії рівня z = x² + y²:',['концентричні кола','прямі','параболи','гіперболи'],'x² + y² = C.'],
+['lim xy/(x² + y²) при (x, y) → (0, 0):',['не існує','0','½','1'],'y = kx дає k/(1 + k²) — залежить від k.'],
+['Область визначення z = √(1 − x² − y²):',['замкнений круг x² + y² ≤ 1','коло x² + y² = 1','вся площина','зовнішність круга'],'Підкореневий вираз ≥ 0.'],
+['Область визначення z = ln(x + y):',['півплощина x + y > 0','x > 0, y > 0','x + y ≥ 0','вся площина'],'Строга нерівність — межа не входить.'],
+['lim (x² + y²)/(√(x² + y² + 1) − 1) при (x, y) → (0, 0)?',2,'','Множимо на спряжене: √(r² + 1) + 1 → 2.'],
+['Поверхні рівня u = x² + y² + z²:',['концентричні сфери','площини','конуси','циліндри'],'x² + y² + z² = C.'],
+['z = x²y. Повний приріст у точці (1, 1) при Δx = 0,1, Δy = 0?',0.21,'','1,1²·1 − 1 = 0,21.'],
+['lim sin(xy)/x при (x, y) → (0, 0):',['0','1','не існує','∞'],'= y·sin(xy)/(xy) → 0·1.']
+]);
+
+T('m21','m','Функції багатьох змінних','Частинні похідні. Повний диференціал. Градієнт',`
+= z′<sub>x</sub> — похідна по x при y = const;   геометрично — tg нахилу дотичної до перерізу y = y₀
+= dz = z′<sub>x</sub>dx + z′<sub>y</sub>dy;   Δz ≈ dz
+- Необхідна умова диференційовності: існують частинні похідні. Достатня: вони неперервні.
+- Шварц: z″<sub>xy</sub> = z″<sub>yx</sub>, якщо мішані похідні неперервні.
+= Складна: z = f(u, v), u(t), v(t): dz/dt = f′<sub>u</sub>u′ + f′<sub>v</sub>v′
+= Неявна F(x, y, z) = 0: z′<sub>x</sub> = −F′<sub>x</sub>/F′<sub>z</sub>,   z′<sub>y</sub> = −F′<sub>y</sub>/F′<sub>z</sub>
+# Градієнт і похідна за напрямом
+= grad u = (u′<sub>x</sub>, u′<sub>y</sub>, u′<sub>z</sub>) — напрям найшвидшого зростання; |grad u| — максимальна швидкість
+= ∂u/∂l = grad u · <span class="vec">l</span>⁰ = u′<sub>x</sub>cosα + u′<sub>y</sub>cosβ + u′<sub>z</sub>cosγ
+- grad u ⟂ лінії (поверхні) рівня.
+# Дотична площина і нормаль
+= F′<sub>x</sub>(x − x₀) + F′<sub>y</sub>(y − y₀) + F′<sub>z</sub>(z − z₀) = 0;   нормаль ∥ grad F
+- Для СМ: <span class="vec">q</span> = −κ·grad T — тепло тече в напрямку найшвидшого спадання температури.
+! Вектор напрямку в ∂u/∂l обов\'язково нормувати.
+`,[
+['Повний диференціал','dz = z′<sub>x</sub>dx + z′<sub>y</sub>dy'],
+['Похідна за напрямом','∂u/∂l = grad u · <span class="vec">l</span>⁰'],
+['Градієнт','напрям найшвидшого зростання, ⟂ лініям рівня'],
+['Неявна функція F(x,y,z) = 0','z′<sub>x</sub> = −F′<sub>x</sub>/F′<sub>z</sub>'],
+['Дотична площина','F′<sub>x</sub>(x−x₀) + F′<sub>y</sub>(y−y₀) + F′<sub>z</sub>(z−z₀) = 0'],
+['Теорема Шварца','z″<sub>xy</sub> = z″<sub>yx</sub>']
+],[
+['z = x²y³. z′<sub>x</sub> у точці (1, 1)?',2,'','2xy³.'],
+['z = x²y³. z″<sub>xy</sub> у точці (1, 1)?',6,'','(2xy³)′<sub>y</sub> = 6xy².'],
+['|grad u| для u = x² + y² + z² у точці (1, 2, 2)?',6,'','grad = (2, 4, 4), довжина √36.'],
+['Похідна u = xy за напрямом (3, 4) у точці (1, 1)?',1.4,'','grad = (1, 1), l⁰ = (0,6; 0,8): 0,6 + 0,8. Без нормування вийшло б 7.'],
+['Градієнт функції у точці напрямлений:',['перпендикулярно до лінії рівня','по дотичній до лінії рівня','до початку координат','довільно'],'Вздовж лінії рівня функція не змінюється.'],
+['dz для z = ln(xy):',['dx/x + dy/y','dx·dy/(xy)','(y dx + x dy)/(x + y)','1/(xy)'],'ln(xy) = ln x + ln y.'],
+['Дотична площина до сфери x² + y² + z² = 3 у точці (1, 1, 1):',['x + y + z = 3','x + y + z = 1','2x + 2y + 2z = 3','x = y = z'],'grad F = (2, 2, 2) ∥ (1, 1, 1).'],
+['За законом Фур\'є <span class="vec">q</span> = −κ grad T тепловий потік напрямлений:',['у бік найшвидшого спадання температури','у бік зростання T','уздовж ізотерм','довільно'],'−grad T.'],
+['u = 3x + 4y. Найбільша похідна за напрямом?',5,'','|grad u| = √(9 + 16).'],
+['x² + y² + z² = 9. z′<sub>x</sub> у точці (1, 2, 2)?',-0.5,'','−F′<sub>x</sub>/F′<sub>z</sub> = −2x/2z = −1/2.']
+]);
+
+T('m22','m','Функції багатьох змінних','Екстремум ФБЗ. Умовний екстремум',`
+# Локальний екстремум
+- Необхідна умова: z′<sub>x</sub> = z′<sub>y</sub> = 0 (стаціонарна точка).
+= A = z″<sub>xx</sub>, B = z″<sub>xy</sub>, C = z″<sub>yy</sub>;   Δ = AC − B²
+- Δ > 0 — екстремум: A > 0 → min, A < 0 → max. Δ < 0 — екстремуму немає (сідло). Δ = 0 — потрібне додаткове дослідження.
+# Умовний екстремум (φ(x, y) = 0)
+= L = f + λφ;   L′<sub>x</sub> = 0, L′<sub>y</sub> = 0, φ = 0
+- Або виразити y з умови і звести до функції однієї змінної.
+# Найбільше/найменше в замкненій області
+- 1) стаціонарні точки всередині; 2) екстремуми на межі (параметризація або Лагранж); 3) кутові точки межі; 4) порівняти всі значення.
+# Застосування
+- Мінімум площі огородження (тепловтрат) при заданому об\'ємі; оптимальні розміри каналів, резервуарів.
+! Δ < 0 — сідлова точка (z = x² − y²).
+`,[
+['Достатня умова','Δ = AC − B² > 0; A > 0 min, A < 0 max'],
+['Δ < 0','сідлова точка, екстремуму немає'],
+['Функція Лагранжа','L = f + λφ'],
+['Алгоритм у замкненій області','всередині + межа + кутові точки → порівняти']
+],[
+['z = x² + y² − 2x + 4y:',['мінімум у (1, −2)','максимум у (1, −2)','сідло в (1, −2)','мінімум у (−1, 2)'],'z′<sub>x</sub> = 2x − 2, z′<sub>y</sub> = 2y + 4; A = 2 > 0, Δ = 4 > 0.'],
+['Мінімальне значення z = x² + y² − 2x + 4y?',-5,'','z(1, −2) = 1 + 4 − 2 − 8.'],
+['z = x² − y² у точці (0, 0):',['сідло, екстремуму немає','мінімум','максимум','Δ = 0'],'A = 2, C = −2, Δ = −4 < 0.'],
+['Δ = AC − B² для z = x² + xy + y²?',3,'','A = 2, B = 1, C = 2.'],
+['Найбільше значення xy при x + y = 10?',25,'','y = 10 − x, max при x = 5.'],
+['Δ = 0 означає:',['потрібне додаткове дослідження','екстремуму немає','точно мінімум','точно максимум'],'Ознака не дає відповіді (z = x⁴ + y⁴ і z = x³ + y³ — обидва Δ = 0).'],
+['Відкритий зверху ящик об\'ємом 32 м³ з мінімальною площею поверхні. Ця площа?',48,'м²','S = xy + 2V/x + 2V/y → x = y = 4, z = 2; S = 16 + 16 + 16.'],
+['Найбільше значення неперервної функції в замкненій обмеженій області досягається:',['у стаціонарній точці всередині або на межі','лише в стаціонарній точці','лише на межі','лише в кутових точках'],'Тому перевіряють обидва.'],
+['Найбільше значення z = x² + y² у крузі x² + y² ≤ 4?',4,'','Усередині лише min (0, 0) = 0; на межі z = 4.'],
+['Функція Лагранжа для f при умові φ = 0:',['L = f + λφ','L = f·φ','L = f/φ','L = λf + φ²'],'Далі — частинні похідні по x, y і λ.']
+]);
+
+
+</script>
+<script>
+{
+const TP=window.TOPICS;
+const BY={};TP.forEach((t,i)=>{BY[t.id]=t;t.no=TP.filter(x=>x.subj===t.subj).indexOf(t)+1});
+const SUBJ={f:{name:'Фізика',full:'Фізика',exam:'2026-12-24T11:00:00+02:00',cons:'2026-12-23T09:00:00+02:00',room:'2322',date:'24 грудня, 11:00',cd:'23.12 о 09:00'},
+            m:{name:'Вишмат',full:'Вища математика',exam:'2026-12-29T11:00:00+02:00',cons:'2026-12-28T09:00:00+02:00',room:'3329 / 3328',date:'29 грудня, 11:00',cd:'28.12 о 09:00'}};
+const KEY='vntu-prep-v1';
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s).replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>Array.from({length:n},(_,i)=>i);
+const isNum=q=>typeof q[1]==='number';
+const qid=(t,i)=>t.id+'.'+i;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmtNum=x=>String(Math.round(x*10000)/10000).replace('.',',');
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,t:0,q:{},c:{},b:{},ex:[],d:{},r:{},last:null});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)return Object.assign(blank(),x)}catch(e){}return blank()}
+let S=load();
+let db=null,uid=null,writing=false,pending=false,sync='local',saveT=null;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,1200)}
+async function push(){if(!db)return;if(writing){pending=true;return}writing=true;
+  try{await db.collection('data/users/'+uid).doc('state').set({json:JSON.stringify(S),t:S.t});sync='cloud'}catch(e){sync='err'}
+  writing=false;if(pending){pending=false;push()}}
+async function initDb(){try{
+  if(!window.claude||!window.claude.use)return;
+  const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!d||!u)return;const id=await u.id();if(!id)return;db=d;uid=id;
+  const snap=await db.collection('data/users/'+uid).doc('state').get();
+  if(snap.exists){const r=snap.data();
+    if(r&&r.json&&r.t>S.t){const x=JSON.parse(r.json);if(x&&x.v===1){S=Object.assign(blank(),x);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(nav.v!=='quiz')render()}}
+    else if(S.t>((r&&r.t)||0))push();
+  }else if(!(snap.metadata&&snap.metadata.fromCache)&&S.t)push();
+  sync='cloud';if(nav.v==='home')render();
+}catch(e){sync='err'}}
+
+function record(t,i,ok){const id=qid(t,i);const r=S.q[id]||[0,0,0,0];ok?r[0]++:r[1]++;r[2]=ok?1:0;r[3]=Date.now();S.q[id]=r;const k=dkey(new Date());S.d[k]=(S.d[k]||0)+1}
+function tStat(t){let ok=0,seen=0,bad=0;t.qs.forEach((_,i)=>{const r=S.q[qid(t,i)];if(r){seen++;r[2]?ok++:bad++}});return{ok,seen,bad,n:t.qs.length,p:Math.round(ok/t.qs.length*100)}}
+function sStat(s){let ok=0,n=0,seen=0;TP.filter(t=>t.subj===s).forEach(t=>{const x=tStat(t);ok+=x.ok;n+=x.n;seen+=x.seen});return{ok,n,seen,p:n?Math.round(ok/n*100):0}}
+function nextTopic(s){return TP.find(t=>t.subj===s&&!S.r[t.id])||TP.find(t=>t.subj===s&&tStat(t).p<80)}
+function mistakes(s){const out=[];TP.forEach(t=>{if(s&&t.subj!==s)return;t.qs.forEach((_,i)=>{const r=S.q[qid(t,i)];if(r&&!r[2])out.push([t,i])})});return out}
+function stars(){const out=[];TP.forEach(t=>t.qs.forEach((_,i)=>{if(S.b[qid(t,i)])out.push([t,i])}));return out}
+
+/* ---------- navigation ---------- */
+let nav={v:'home',p:{}};const hist=[];
+function go(v,p,push=true){if(push)hist.push(nav);nav={v,p:p||{}};render();window.scrollTo(0,0)}
+function back(){nav=hist.pop()||{v:'home',p:{}};render();window.scrollTo(0,0)}
+const UI={tab:{},card:{},filt:'all',stab:'topics',mtab:'mis',es:{s:'f',n:30,timed:1},sq:''};
+
+/* ---------- theory ---------- */
+function md(src){
+  const out=[];let ul=false;
+  src.trim().split('\n').forEach(l=>{l=l.trim();if(!l)return;
+    const li=l.startsWith('- ');if(li&&!ul){out.push('<ul>');ul=true}if(!li&&ul){out.push('</ul>');ul=false}
+    if(l.startsWith('# '))out.push('<h3>'+l.slice(2)+'</h3>');
+    else if(l.startsWith('= '))out.push('<div class="fm">'+l.slice(2).split(/\s{3,}/).map(x=>'<span>'+x.replace(/;$/,'')+'</span>').join('')+'</div>');
+    else if(l.startsWith('! '))out.push('<div class="pit">'+l.slice(2)+'</div>');
+    else if(li)out.push('<li>'+l.slice(2)+'</li>');
+    else out.push('<p>'+l+'</p>')});
+  if(ul)out.push('</ul>');return out.join('');
+}
+
+/* ---------- icons ---------- */
+const IC={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5 8 12l7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>',
+ starf:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>'};
+const topbar=(title,right='')=>`<div class="top"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="sp mu sm">${title}</div>${right}</div>`;
+
+/* ---------- art ---------- */
+function wave(x0,x1,y,A,k,d){let p='';for(let x=x0;x<=x1;x+=3){const v=y-A*Math.exp(-(x-x0)/d)*Math.sin((x-x0)/k);p+=(p?'L':'M')+x.toFixed(1)+' '+v.toFixed(1)}return p}
+function heroSvg(){
+  const dots=[];for(let x=40;x<720;x+=40)for(let y=30;y<300;y+=40)dots.push(`<circle cx="${x}" cy="${y}" r="1" fill="rgba(255,255,255,.13)"/>`);
+  const parab=(()=>{let p='';for(let x=300;x<=700;x+=4){const y=250-0.0016*(x-520)**2*-1-80;p+=(p?'L':'M')+x+' '+(330-((x-520)**2)*0.0022-150).toFixed(1)}return p})();
+  const tx=440,ty=330-((tx-520)**2)*0.0022-150,sl=-2*0.0022*(tx-520);
+  return`<svg class="sv" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  ${dots.join('')}
+  <path class="ln3" d="M30 140H700M60 290V20"/>
+  <g transform="translate(590 80)"><ellipse class="ln2" rx="62" ry="22"/><ellipse class="ln2" rx="62" ry="22" transform="rotate(60)"/><ellipse class="ln2" rx="62" ry="22" transform="rotate(120)"/><circle r="3.5" fill="#e9e9ec"/></g>
+  <path class="ln2" d="${parab}"/>
+  <path class="ln3" d="M${tx-110} ${(ty-110*sl).toFixed(1)}L${tx+110} ${(ty+110*sl).toFixed(1)}"/><circle cx="${tx}" cy="${ty.toFixed(1)}" r="3" fill="#e9e9ec"/>
+  <path class="lnw draw" d="${wave(60,700,140,58,19,260)}"/>
+  <text x="160" y="58">∮ E·dS = q/ε₀</text><text x="330" y="40">λ = h/p</text><text x="400" y="150">∂z/∂x</text><text x="470" y="200">det A ≠ 0</text>
+  </svg>`}
+function subjSvg(s){return s==='f'
+  ?`<svg class="sv" viewBox="0 0 720 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="ln3" d="M0 70H720"/><path class="lnw draw" d="${wave(0,720,70,40,16,900)}"/><path class="ln2" d="${wave(0,720,70,40,16,140)}"/><text x="560" y="28">ψ, ω, λ</text></svg>`
+  :`<svg class="sv" viewBox="0 0 720 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="ln3" d="M0 100H720M360 0V120"/><path class="lnw draw" d="${(()=>{let p='';for(let x=0;x<=720;x+=4){const u=(x-360)/120;p+=(p?'L':'M')+x+' '+(100-(u**3-3*u)*14-40).toFixed(1)}return p})()}"/><text x="560" y="28">f′(x) = 0</text></svg>`}
+
+/* ---------- views ---------- */
+function cdParts(iso){const ms=Date.parse(iso)-Date.now();if(ms<=0)return null;const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return{d,h,m}}
+function cdHtml(s){const c=cdParts(SUBJ[s].exam);if(!c)return'<span>✓</span><small>складено?</small>';return c.d>0?`${c.d}<small>дн ${c.h} год</small>`:`${c.h}<small>год ${c.m} хв</small>`}
+function planText(s){const c=cdParts(SUBJ[s].exam);const left=TP.filter(t=>t.subj===s&&tStat(t).p<80).length;if(!c)return'';if(!left)return'усі теми ≥ 80%';const days=Math.max(1,c.d);return`план: ${(left/days).toFixed(1).replace('.',',')} теми на день`}
+
+function vHome(){
+  const today=new Date();const last=S.last&&BY[S.last];
+  const mf=mistakes().length;
+  const days=range(14).map(i=>{const d=new Date(today);d.setDate(d.getDate()-13+i);return S.d[dkey(d)]||0});
+  const mx=Math.max(5,...days);const total7=days.slice(7).reduce((a,b)=>a+b,0);
+  const ex=S.ex[S.ex.length-1];
+  return`<div class="fade">
+  <div class="hero">${heroSvg()}<div class="dt">${today.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}</div><div class="ht"><h1>Сесія</h1><div class="sub">фізика · вища математика · ВНТУ, зима 2026</div></div></div>
+  <div style="margin-top:6px">${['f','m'].map(s=>{const st=sStat(s);return`
+   <button class="cd" style="width:100%;text-align:left" data-a="tab" data-x="${s}">
+    <div><div class="nm">${SUBJ[s].full}</div><div class="mu sm">${SUBJ[s].date} · ауд. ${SUBJ[s].room}</div></div>
+    <div class="big" id="cd-${s}">${cdHtml(s)}</div>
+    <div class="bar"><i style="width:${st.p}%"></i></div>
+    <div class="meta"><span class="nw">засвоєно ${st.p}%</span><span class="nw">${st.ok} з ${st.n} питань</span><span class="nw">консультація ${SUBJ[s].cd}</span><span class="nw">${planText(s)}</span></div>
+   </button>`}).join('')}</div>
+  <div class="acts">
+   ${['f','m'].map(s=>{const t=nextTopic(s);return t?`<button class="act" data-a="topic" data-x="${t.id}"><span>${S.r[t.id]?'Далі: тест':'Далі: теорія'} · ${SUBJ[s].name}</span><b>${t.no}. ${t.title}</b></button>`:''}).join('')}
+   <button class="act" data-a="smart" data-x="f"><b>Тренування з фізики</b><span>15 питань з вивченої теорії</span></button>
+   <button class="act" data-a="smart" data-x="m"><b>Тренування з вишмату</b><span>15 питань з вивченої теорії</span></button>
+   <button class="act" data-a="go" data-x="exam"><b>Пробний іспит</b><span>${ex?`останній: ${ex.ok}/${ex.n} · ${SUBJ[ex.s]?SUBJ[ex.s].name:'обидва'}`:'на час, без підказок'}</span></button>
+   <button class="act" data-a="tab" data-x="mis"><b>Помилки</b><span>${mf?pl(mf,'питання','питання','питань')+' на повтор':'поки чисто'}</span></button>
+   ${last?`<button class="act wide" data-a="topic" data-x="${last.id}"><span>Продовжити</span><b style="text-align:right">${last.title}</b></button>`:''}
+  </div>
+  <h2>Активність</h2>
+  <div class="mu sm">${pl(total7,'відповідь','відповіді','відповідей')} за 7 днів</div>
+  <div class="days" aria-label="Відповіді за 14 днів">${days.map((v,i)=>`<i class="${i===13?'t':''}" style="height:${Math.max(4,v/mx*100)}%" title="${v}"></i>`).join('')}</div>
+  <div class="rule" style="margin-top:34px"></div>
+  <div class="mu sm" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${sync==='cloud'?'Прогрес синхронізується з акаунтом':sync==='err'?'Прогрес збережено на цьому пристрої':'Прогрес зберігається на цьому пристрої'}</span><span style="display:flex;gap:16px"><button class="mu sm" data-a="backup" style="text-decoration:underline;text-underline-offset:3px;min-height:32px">Резервна копія</button><button class="mu sm" data-a="reset" style="text-decoration:underline;text-underline-offset:3px;min-height:32px">Скинути прогрес</button></span></div>
+  </div>`}
+
+function vSubj(s){
+  const st=sStat(s);const ts=TP.filter(t=>t.subj===s);
+  let h=`<div class="fade"><div class="top"><div class="sp mu sm">${SUBJ[s].date} · ${cdParts(SUBJ[s].exam)?cdParts(SUBJ[s].exam).d+' дн':''}</div></div>
+  <div class="shead">${subjSvg(s)}</div><h1>${SUBJ[s].full}</h1><div class="mu">${ts.length} тем · засвоєно ${st.p}% · ${st.ok} з ${st.n}</div>
+  <div class="seg"><button class="${UI.stab==='topics'?'on':''}" data-a="stab" data-x="topics">Теми</button><button class="${UI.stab==='sheet'?'on':''}" data-a="stab" data-x="sheet">Формули</button></div>`;
+  if(UI.stab==='sheet'){
+    let mod='';ts.forEach(t=>{if(t.mod!==mod){mod=t.mod;h+=`<div class="mod"><span>${mod}</span></div>`}
+      h+=`<h3>${t.no}. ${t.title}</h3>`+t.fc.map(c=>`<div class="fs"><div class="k2">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('')});
+    return h+'</div>'}
+  h+=`<div class="chips">${[['all','Усі'],['new','Не розпочаті'],['weak','Слабкі < 60%'],['done','Засвоєні']].map(([k,l])=>`<button class="chip ${UI.filt===k?'on':''}" data-a="filt" data-x="${k}">${l}</button>`).join('')}</div>`;
+  let mod='',shown=0;
+  ts.forEach(t=>{const x=tStat(t);
+    if(UI.filt==='new'&&x.seen)return;if(UI.filt==='weak'&&!(x.seen&&x.p<60))return;if(UI.filt==='done'&&x.p<80)return;
+    if(t.mod!==mod){mod=t.mod;const ms=ts.filter(y=>y.mod===mod);const mp=Math.round(ms.reduce((a,y)=>a+tStat(y).ok,0)/ms.reduce((a,y)=>a+y.qs.length,0)*100);h+=`<div class="mod"><span>${mod}</span><span class="nw">${mp}%</span></div>`}
+    shown++;h+=`<button class="row" data-a="topic" data-x="${t.id}"><span class="n">${pad(t.no)}</span><span><span class="tt">${t.title}</span><div class="bar"><i style="width:${x.p}%"></i></div></span><span class="pc">${x.seen?x.p+'%':S.r[t.id]?'теорія ✓':'—'}</span></button>`});
+  if(!shown)h+='<div class="empty">Тут поки порожньо</div>';
+  return h+'</div>'}
+
+function vTopic(id){
+  const t=BY[id];S.last=id;const tab=UI.tab[id]||'th';const x=tStat(t);
+  let h=`<div class="fade">${topbar(SUBJ[t.subj].full+' · '+t.mod)}<h1>${t.title}</h1>
+  <div class="mu sm">Тема ${t.no} · засвоєно ${x.p}% · ${x.ok}/${x.n}</div>
+  <div class="seg"><button class="${tab==='th'?'on':''}" data-a="ttab" data-x="th">1 · Теорія${S.r[id]?' ✓':''}</button><button class="${tab==='fc'?'on':''}" data-a="ttab" data-x="fc">2 · Картки</button><button class="${tab==='qs'?'on':''}" data-a="ttab" data-x="qs">3 · Тест</button></div>`;
+  if(tab==='th'){h+=`<div class="th">${md(t.th)}</div><div class="stack">${S.r[id]?`<button class="btn" data-a="ttab" data-x="fc">До карток</button><button class="btn2" data-a="ttab" data-x="qs">Одразу до тесту</button>`:`<button class="btn" data-a="read">Прочитав, до карток</button>`}</div>`}
+  else if(tab==='fc'){
+    const c=UI.card[id]||(UI.card[id]={i:0,f:0,ord:range(t.fc.length)});const k=c.ord[c.i%t.fc.length];const card=t.fc[k];const cid=t.id+'c'+k;
+    const known=t.fc.filter((_,j)=>S.c[t.id+'c'+j]===1).length;
+    h+=`<div class="mu sm" style="display:flex;justify-content:space-between;margin-bottom:10px"><span>${c.i%t.fc.length+1} / ${t.fc.length}</span><span>знаю ${known} з ${t.fc.length}</span></div>
+    <button class="card ${c.f?'back':''}" data-a="flip"><span class="side">${c.f?'відповідь':'питання · торкнись'}</span>${c.f?`<div class="mu sm">${card[0]}</div><div class="b">${card[1]}</div>`:`<div class="f">${card[0]}</div>`}${S.c[cid]===1?'<span class="side" style="left:auto;right:18px">знаю</span>':''}</button>
+    <div class="two" style="margin-top:12px"><button class="btn2" data-a="cnext" data-x="0">Ще вчу</button><button class="btn" data-a="cnext" data-x="1">Знаю</button></div>
+    <div class="stack"><button class="btn2" data-a="cshuf">Перемішати</button>${c.i>=t.fc.length-1||known===t.fc.length?`<button class="btn" data-a="ttab" data-x="qs">До тесту</button>`:''}</div>`}
+  else if(!S.r[id]){h+=`<div class="fb" style="margin-top:6px"><div class="h">Спершу теорія</div><div class="mu">Прочитай теорію теми, тоді тест буде перевіркою розуміння, а не вгадуванням.</div></div><div class="stack"><button class="btn" data-a="ttab" data-x="th">Читати теорію</button><button class="btn2" data-a="read" data-x="qs">Я це вже знаю, до тесту</button></div>`}
+  else{
+    const wrong=t.qs.map((_,i)=>i).filter(i=>{const r=S.q[qid(t,i)];return !r||!r[2]});
+    h+=`<div class="dots" aria-label="Стан питань">${t.qs.map((_,i)=>{const r=S.q[qid(t,i)];return`<i class="${r?(r[2]?'ok':'bad'):''}"></i>`}).join('')}</div>
+    <div class="mu sm">${t.qs.filter(isNum).length} задач з числовою відповіддю, ${t.qs.length-t.qs.filter(isNum).length} тестових</div>
+    <div class="stack"><button class="btn" data-a="tquiz" data-x="all">Усі питання (${t.qs.length})</button>
+    ${wrong.length&&wrong.length<t.qs.length?`<button class="btn2" data-a="tquiz" data-x="left">Лише нерозв'язані та помилки (${wrong.length})</button>`:''}</div>`}
+  return h+'</div>'}
+
+/* ---------- quiz ---------- */
+let Q=null,timerI=null;
+function startQuiz(items,mode,title,limit){
+  if(!items.length)return;
+  Q={items:items.map(([t,i])=>({t,i,ord:isNum(t.qs[i])?null:shuffle(range(t.qs[i][1].length)),pick:null,val:'',ok:null,done:false})),k:0,mode,title,start:Date.now(),limit:limit||0};
+  go('quiz');startTimer()}
+function startTimer(){clearInterval(timerI);if(!Q||!Q.limit)return;timerI=setInterval(()=>{if(!Q){clearInterval(timerI);return}const el=document.getElementById('tmr');const left=Q.limit-(Date.now()-Q.start)/1000;if(left<=0){clearInterval(timerI);finish();return}if(el){el.textContent=fmtT(left);el.classList.toggle('low',left<60)}},1000)}
+const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+function checkNum(q,v){const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.').replace('−','-'));let y=x;const fr=String(v).replace(/\s/g,'').replace('−','-').match(/^(-?\d+(?:[.,]\d+)?)\/(\d+(?:[.,]\d+)?)$/);if(fr)y=parseFloat(fr[1].replace(',','.'))/parseFloat(fr[2].replace(',','.'));if(!isFinite(y))return null;const a=q[1];return Math.abs(y-a)<=Math.max(Math.abs(a)*0.02,0.006)}
+function answer(o){const it=Q.items[Q.k];if(it.done&&Q.mode==='learn')return;const q=it.t.qs[it.i];
+  if(isNum(q)){const r=checkNum(q,it.val);if(r===null){const el=document.getElementById('numi');if(el){el.classList.add('bad');el.focus()}return}it.ok=r}
+  else{it.pick=o;it.ok=o===0}
+  if(Q.mode==='learn'){it.done=true;record(it.t,it.i,it.ok);save()}
+  render()}
+function nextQ(){if(Q.mode==='exam'){const it=Q.items[Q.k];if(isNum(it.t.qs[it.i])&&it.val.trim()){const r=checkNum(it.t.qs[it.i],it.val);it.ok=r===null?false:r}}
+  if(Q.k<Q.items.length-1){Q.k++;render();window.scrollTo(0,0)}else finish()}
+function finish(){clearInterval(timerI);if(!Q)return;Q.end=Date.now();Q.items.forEach(it=>{const q=it.t.qs[it.i];if(Q.mode==='exam'&&isNum(q)&&it.val.trim()){const r=checkNum(q,it.val);it.ok=r===null?false:r}});
+  if(Q.mode==='exam'){Q.items.forEach(it=>{const q=it.t.qs[it.i];const ans=isNum(q)?it.val.trim()!=='':it.pick!==null;if(ans){it.done=true;record(it.t,it.i,!!it.ok)}});
+    S.ex.push({s:Q.subj,n:Q.items.length,ok:Q.items.filter(it=>it.ok).length,sec:Math.round((Q.end-Q.start)/1000),ts:Date.now()});if(S.ex.length>30)S.ex.shift();save()}
+  nav={v:'result',p:{}};render();window.scrollTo(0,0)}
+
+function optLabel(q,o){return q[1][o]}
+function vQuiz(){
+  if(!Q)return vHome();const it=Q.items[Q.k];const q=it.t.qs[it.i];const id=qid(it.t,it.i);const L='АБВГДЕ';
+  const learn=Q.mode==='learn';const shown=learn&&it.done;
+  let h=`<div class="fade"><div class="qh"><button class="ib" data-a="qexit" aria-label="Вийти">${IC.x}</button><div class="ctr">${Q.k+1} / ${Q.items.length}${Q.limit?` · <span id="tmr" class="timer">${fmtT(Q.limit-(Date.now()-Q.start)/1000)}</span>`:''}</div><button class="ib star ${S.b[id]?'on':''}" data-a="star" aria-label="В обрані">${S.b[id]?IC.starf:IC.star}</button></div>
+  <div class="bar qprog"><i style="width:${(Q.k+(shown?1:0))/Q.items.length*100}%"></i></div>
+  <div class="qtag">${SUBJ[it.t.subj].name} · ${it.t.title}</div>
+  <div class="qt">${q[0]}</div>`;
+  if(isNum(q)){
+    const cls=shown?(it.ok?'ok':'bad'):'';
+    h+=`<form class="numf" data-f="num"><input id="numi" class="${cls}" inputmode="decimal" autocomplete="off" placeholder="Відповідь" value="${esc(it.val)}" ${shown?'readonly':''} aria-label="Числова відповідь"><span class="u">${q[2]}</span></form>
+    <div class="mu sm" style="margin-top:8px">Кома або крапка; можна дріб 1/6. Допуск ±2%.</div>`;
+  }else{
+    h+='<div class="opts">'+it.ord.map((o,j)=>{let c='';if(shown){c=o===0?'ok':o===it.pick?'bad':'dim'}else if(it.pick===o)c='sel';return`<button class="opt ${c}" data-a="opt" data-x="${o}"><span class="l">${L[j]}</span><span>${optLabel(q,o)}</span></button>`}).join('')+'</div>';
+  }
+  if(shown){h+=`<div class="fb"><div class="h ${it.ok?'ok':'bad'}">${it.ok?'Правильно':'Неправильно'}${isNum(q)&&!it.ok?` · відповідь ${fmtNum(q[1])} ${q[2]}`:''}</div><div>${isNum(q)?q[3]:q[2]}</div></div>`}
+  const last=Q.k===Q.items.length-1;
+  if(learn){
+    if(!shown)h+=isNum(q)?`<div class="stack"><button class="btn" data-a="numgo">Перевірити</button><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`:`<div class="stack"><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`;
+    else h+=`<div class="stack"><button class="btn" data-a="next">${last?'Результат':'Далі'}</button></div>`;
+  }else{
+    h+=`<div class="qnav"><button class="btn2" data-a="prev" ${Q.k?'':'disabled'} style="width:auto">Назад</button><button class="btn" data-a="next">${last?'Завершити':'Далі'}</button></div>`;
+  }
+  return h+'</div>'}
+
+function vResult(){
+  if(!Q)return vHome();const n=Q.items.length;const ok=Q.items.filter(it=>it.ok).length;const sec=Math.round((Q.end-Q.start)/1000);
+  const bad=Q.items.filter(it=>!it.ok);
+  const grade=ok/n>=.9?'Відмінно':ok/n>=.75?'Добре':ok/n>=.6?'Задовільно':'Варто повторити теорію';
+  let h=`<div class="fade"><div class="top"><div class="sp mu sm">${esc(Q.title)}</div></div>
+  <div class="score">${ok}<small> / ${n}</small></div><div class="mu">${Math.round(ok/n*100)}% · ${grade} · ${fmtT(sec)}</div>
+  <div class="stack">${bad.length?`<button class="btn" data-a="redo">Повторити помилки (${bad.length})</button>`:''}<button class="btn2" data-a="tab" data-x="home">На головну</button></div>`;
+  if(bad.length){h+='<h2>Розбір</h2>'+bad.map(it=>{const q=it.t.qs[it.i];const num=isNum(q);
+    const yours=num?(it.val.trim()?esc(it.val):'—'):(it.pick===null?'—':optLabel(q,it.pick));
+    const right=num?fmtNum(q[1])+' '+q[2]:q[1][0];
+    return`<div class="rv"><div class="qtag">${it.t.title}</div><div style="margin-top:4px">${q[0]}</div><div class="a"><span class="bad">Ваша: ${yours}</span> · <span class="ok">Правильно: ${right}</span></div><div class="mu sm" style="margin-top:6px">${num?q[3]:q[2]}</div></div>`}).join('')}
+  return h+'</div>'}
+
+function vExam(){const es=UI.es;
+  const hist=S.ex.slice(-6).reverse();
+  return`<div class="fade">${topbar('Пробний іспит')}<h1>Пробний іспит</h1><p class="mu">Випадкові питання з усіх тем. Відповіді та пояснення — після завершення.</p>
+  <h3>Предмет</h3><div class="seg">${[['f','Фізика'],['m','Вишмат'],['fm','Обидва']].map(([k,l])=>`<button class="${es.s===k?'on':''}" data-a="es" data-x="s:${k}">${l}</button>`).join('')}</div>
+  <h3>Кількість питань</h3><div class="seg">${[20,30,50].map(k=>`<button class="${es.n===k?'on':''}" data-a="es" data-x="n:${k}">${k}</button>`).join('')}</div>
+  <h3>Таймер</h3><div class="seg">${[[1,`Так, ${Math.round(es.n*1.5)} хв`],[0,'Без часу']].map(([k,l])=>`<button class="${es.timed===k?'on':''}" data-a="es" data-x="timed:${k}">${l}</button>`).join('')}</div>
+  <div class="stack"><button class="btn" data-a="exstart">Почати</button></div>
+  ${hist.length?'<h2>Історія</h2>'+hist.map(e=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="tt">${e.s==='fm'?'Фізика + вишмат':SUBJ[e.s].full}</span><div class="mu sm">${new Date(e.ts).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})} · ${fmtT(e.sec)}</div></span><span class="pc nw">${e.ok}/${e.n} · ${Math.round(e.ok/e.n*100)}%</span></div>`).join(''):''}
+  </div>`}
+
+function vMis(){
+  const tab=UI.mtab;const list=tab==='mis'?mistakes():stars();
+  let h=`<div class="fade"><div class="top"><div class="sp mu sm">Робота над помилками</div></div><h1>${tab==='mis'?'Помилки':'Обрані'}</h1>
+  <div class="seg"><button class="${tab==='mis'?'on':''}" data-a="mtab" data-x="mis">Помилки ${mistakes().length}</button><button class="${tab==='star'?'on':''}" data-a="mtab" data-x="star">Обрані ${stars().length}</button></div>`;
+  if(!list.length)return h+`<div class="empty">${tab==='mis'?'Помилок немає. Питання потрапляє сюди, коли остання відповідь на нього неправильна, і зникає після правильної.':'Позначайте питання зірочкою під час тесту, щоб зібрати їх тут.'}</div></div>`;
+  const fN=list.filter(([t])=>t.subj==='f').length,mN=list.length-fN;
+  h+=`<div class="stack"><button class="btn" data-a="mquiz" data-x="all">Тренувати всі (${list.length})</button>${fN&&mN?`<div class="two"><button class="btn2" data-a="mquiz" data-x="f">Фізика ${fN}</button><button class="btn2" data-a="mquiz" data-x="m">Вишмат ${mN}</button></div>`:''}</div><h2>Список</h2>`;
+  h+=list.map(([t,i])=>{const q=t.qs[i];return`<button class="hit" data-a="topic" data-x="${t.id}"><div class="k">${SUBJ[t.subj].name} · ${t.title}</div><div style="margin-top:3px">${q[0]}</div><div class="sm" style="margin-top:4px;color:var(--ok)">${isNum(q)?fmtNum(q[1])+' '+q[2]:q[1][0]}</div></button>`}).join('');
+  return h+'</div>'}
+
+/* ---------- search ---------- */
+let IDX=null;
+function buildIdx(){IDX=[];TP.forEach(t=>{IDX.push({t,k:'Тема',s:t.title,tab:'th'});
+  t.th.split('\n').forEach(l=>{l=l.trim().replace(/^[#=!-]\s/,'');if(l)IDX.push({t,k:'Теорія',s:strip(l),tab:'th'})});
+  t.fc.forEach(c=>IDX.push({t,k:'Картка',s:strip(c[0])+' — '+strip(c[1]),tab:'fc'}));
+  t.qs.forEach(q=>IDX.push({t,k:'Питання',s:strip(q[0]),tab:'qs'}))});IDX.forEach(x=>x.l=x.s.toLowerCase())}
+function searchHtml(qs){qs=qs.trim().toLowerCase();if(qs.length<2)return`<div class="mu sm" style="margin-top:8px">Шукає в теоріях, формулах, картках і питаннях. Спробуйте: Бернуллі, Штейнер, Лопіталь, ранг, ентропія.</div>`;
+  if(!IDX)buildIdx();const words=qs.split(/\s+/);const res=IDX.filter(x=>words.every(w=>x.l.includes(w)));
+  if(!res.length)return'<div class="empty">Нічого не знайдено</div>';
+  const w0=words[0];
+  return`<div class="mu sm">${pl(res.length,'результат','результати','результатів')}</div>`+res.slice(0,60).map(x=>{const i=x.l.indexOf(w0);const a=Math.max(0,i-50);let s=x.s.slice(a,a+170);
+    let e=esc(s);words.forEach(w=>{const re=new RegExp('('+esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');e=e.replace(re,'<mark>$1</mark>')});
+    return`<button class="hit" data-a="hit" data-x="${x.t.id}" data-y="${x.tab}"><div class="k">${x.k} · ${SUBJ[x.t.subj].name} · ${x.t.title}</div><div style="margin-top:3px">${a?'…':''}${e}${x.s.length>a+170?'…':''}</div></button>`}).join('')}
+function vSearch(){return`<div class="fade"><div class="top"><div class="sp mu sm">Пошук</div></div><h1>Пошук</h1><input id="sq" class="sbox" type="search" placeholder="Формула, закон, термін…" value="${esc(UI.sq)}" autocomplete="off"><div id="sres">${searchHtml(UI.sq)}</div></div>`}
+
+/* ---------- render ---------- */
+function render(){
+  let h;const v=nav.v;
+  if(v==='home')h=vHome();else if(v==='subj')h=vSubj(nav.p.s);else if(v==='topic')h=vTopic(nav.p.id);else if(v==='quiz')h=vQuiz();else if(v==='result')h=vResult();else if(v==='exam')h=vExam();else if(v==='mis')h=vMis();else if(v==='search')h=vSearch();else h=vHome();
+  app.innerHTML=h;
+  const cur=v==='subj'?nav.p.s:v==='topic'?BY[nav.p.id].subj:['home','mis','search'].includes(v)?v:v==='exam'||v==='quiz'||v==='result'?'':'';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.x===cur));
+  document.getElementById('nav').style.display=v==='quiz'?'none':'';
+  if(v==='search'){const i=document.getElementById('sq');if(i&&!('ontouchstart' in window))i.focus()}
+  if(v==='quiz'){const i=document.getElementById('numi');const it=Q&&Q.items[Q.k];if(i&&it&&!(Q.mode==='learn'&&it.done)&&!('ontouchstart' in window))i.focus()}
+}
+
+function smart(s){const ts=TP.filter(t=>t.subj===s&&S.r[t.id]);if(!ts.length){const t=nextTopic(s);UI.tab[t.id]='th';go('topic',{id:t.id});return}const all=[];ts.forEach(t=>t.qs.forEach((_,i)=>all.push([t,i])));
+  const pri=([t,i])=>{const r=S.q[qid(t,i)];if(!r)return 1+Math.random();if(!r[2])return Math.random();return 2+(r[3]/1e13)+Math.random()*.5};
+  const w=shuffle(all).map(x=>[x,pri(x)]).sort((a,b)=>a[1]-b[1]).slice(0,15).map(x=>x[0]);startQuiz(shuffle(w),'learn','Тренування · '+SUBJ[s].name)}
+
+function backupModal(){const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="sheet"><h3 style="margin-top:0">Резервна копія прогресу</h3><p class="mu sm">Скопіюй код і збережи (наприклад, у нотатки). Щоб перенести прогрес на інший пристрій, встав код у поле нижче.</p>
+  <textarea id="bk" class="sbox" style="height:110px;padding:12px;font-size:13px;resize:vertical" readonly></textarea>
+  <div class="two"><button class="btn2" data-a="mclose">Закрити</button><button class="btn" data-a="bkcopy">Копіювати</button></div>
+  <textarea id="bki" class="sbox" style="height:90px;padding:12px;font-size:13px;resize:vertical;margin-top:18px" placeholder="Вставити код резервної копії"></textarea>
+  <button class="btn2" data-a="bkload">Відновити з коду</button><div id="bkmsg" class="mu sm" style="margin-top:8px"></div></div>`;
+  document.body.appendChild(m);m.querySelector('#bk').value=JSON.stringify(S)}
+function confirmReset(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3 style="margin-top:0">Скинути весь прогрес?</h3><p class="mu">Відповіді, помилки, обрані, картки й історія іспитів буде видалено.</p><div class="two" style="margin-top:16px"><button class="btn2" data-a="mclose">Скасувати</button><button class="btn" data-a="mreset">Скинути</button></div></div>`;document.body.appendChild(m)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;
+  if(a==='tab'){hist.length=0;if(x==='f'||x==='m')go('subj',{s:x},false);else go(x,{},false);return}
+  if(a==='go'){go(x);return}
+  if(a==='back'){back();return}
+  if(a==='topic'){if(!S.r[x])UI.tab[x]='th';else if(!UI.tab[x])UI.tab[x]='qs';go('topic',{id:x});save();return}
+  if(a==='hit'){UI.tab[x]=b.dataset.y;go('topic',{id:x});return}
+  if(a==='ttab'){UI.tab[nav.p.id]=x;render();return}
+  if(a==='stab'){UI.stab=x;render();return}
+  if(a==='filt'){UI.filt=x;render();return}
+  if(a==='mtab'){UI.mtab=x;render();return}
+  if(a==='flip'){const c=UI.card[nav.p.id];c.f=c.f?0:1;render();return}
+  if(a==='cnext'){const t=BY[nav.p.id];const c=UI.card[nav.p.id];const k=c.ord[c.i%t.fc.length];S.c[t.id+'c'+k]=+x;save();c.i++;c.f=0;render();return}
+  if(a==='cshuf'){const t=BY[nav.p.id];UI.card[nav.p.id]={i:0,f:0,ord:shuffle(range(t.fc.length))};render();return}
+  if(a==='tquiz'){const t=BY[nav.p.id];let idx=range(t.qs.length);if(x==='left')idx=idx.filter(i=>{const r=S.q[qid(t,i)];return !r||!r[2]});startQuiz(shuffle(idx).map(i=>[t,i]),'learn',t.title);return}
+  if(a==='smart'){smart(x);return}
+  if(a==='read'){S.r[nav.p.id]=1;save();UI.tab[nav.p.id]=x||'fc';render();window.scrollTo(0,0);return}
+  if(a==='mquiz'){let l=UI.mtab==='mis'?mistakes():stars();if(x!=='all')l=l.filter(([t])=>t.subj===x);startQuiz(shuffle(l),'learn',UI.mtab==='mis'?'Робота над помилками':'Обрані');return}
+  if(a==='es'){const [k,v]=x.split(':');UI.es[k]=k==='s'?v:+v;render();return}
+  if(a==='exstart'){const es=UI.es;const all=[];TP.forEach(t=>{if(es.s.includes(t.subj))t.qs.forEach((_,i)=>all.push([t,i]))});startQuiz(shuffle(all).slice(0,es.n),'exam','Пробний іспит · '+(es.s==='fm'?'фізика + вишмат':SUBJ[es.s].full),es.timed?es.n*90:0);Q.subj=es.s;return}
+  if(a==='opt'){if(!Q)return;const it=Q.items[Q.k];if(Q.mode==='exam'){it.pick=+x;it.ok=+x===0;render()}else answer(+x);return}
+  if(a==='numgo'){const i=document.getElementById('numi');if(i)Q.items[Q.k].val=i.value;answer();return}
+  if(a==='reveal'){const it=Q.items[Q.k];it.done=true;it.ok=false;record(it.t,it.i,false);save();render();return}
+  if(a==='next'){const i=document.getElementById('numi');if(i&&Q.mode==='exam')Q.items[Q.k].val=i.value;nextQ();return}
+  if(a==='prev'){const i=document.getElementById('numi');if(i)Q.items[Q.k].val=i.value;if(Q.k){Q.k--;render()}return}
+  if(a==='star'){const it=Q.items[Q.k];const id=qid(it.t,it.i);if(S.b[id])delete S.b[id];else S.b[id]=1;save();render();return}
+  if(a==='qexit'){clearInterval(timerI);const answered=Q.items.some(it=>it.done||it.pick!==null||it.val);if(Q.mode==='exam'&&answered){finish();return}if(Q.mode==='learn'&&Q.items.some(it=>it.done)){Q.end=Date.now();Q.items=Q.items.filter(it=>it.done);nav={v:'result',p:{}};render();return}Q=null;back();return}
+  if(a==='redo'){const bad=Q.items.filter(it=>!it.ok).map(it=>[it.t,it.i]);startQuiz(shuffle(bad),'learn','Повтор помилок');return}
+  if(a==='reset'){confirmReset();return}
+  if(a==='backup'){backupModal();return}
+  if(a==='bkcopy'){const t=document.getElementById('bk');const msg=document.getElementById('bkmsg');const done=()=>{msg.textContent='Скопійовано'};try{navigator.clipboard.writeText(t.value).then(done,()=>{t.select();msg.textContent='Виділено, скопіюй вручну'})}catch(err){t.select();msg.textContent='Виділено, скопіюй вручну'}return}
+  if(a==='bkload'){const msg=document.getElementById('bkmsg');try{const x=JSON.parse(document.getElementById('bki').value.trim());if(!x||x.v!==1||typeof x.q!=='object')throw 0;S=Object.assign(blank(),x);save();b.closest('.modal').remove();render()}catch(err){msg.textContent='Код не розпізнано'}return}
+  if(a==='mclose'){b.closest('.modal').remove();return}
+  if(a==='mreset'){S=blank();save();b.closest('.modal').remove();render();return}
+});
+document.addEventListener('submit',e=>{if(e.target.dataset.f==='num'){e.preventDefault();const i=document.getElementById('numi');if(!Q)return;const it=Q.items[Q.k];it.val=i.value;if(Q.mode==='learn'){if(it.done)nextQ();else answer()}else nextQ()}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){UI.sq=e.target.value;document.getElementById('sres').innerHTML=searchHtml(UI.sq)}if(e.target.id==='numi'&&Q){Q.items[Q.k].val=e.target.value;e.target.classList.remove('bad')}});
+document.addEventListener('keydown',e=>{if(nav.v!=='quiz'||!Q)return;if(e.target.tagName==='INPUT')return;const it=Q.items[Q.k];const q=it.t.qs[it.i];
+  if(!isNum(q)&&/^[1-4]$/.test(e.key)){const o=it.ord[+e.key-1];if(o===undefined)return;if(Q.mode==='exam'){it.pick=o;it.ok=o===0;render()}else if(!it.done)answer(o)}
+  else if(e.key==='Enter'){if(Q.mode==='exam'||it.done)nextQ()}});
+setInterval(()=>{if(nav.v!=='home')return;['f','m'].forEach(s=>{const el=document.getElementById('cd-'+s);if(el)el.innerHTML=cdHtml(s)})},30000);
+render();
+setTimeout(initDb,0);
+}
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
