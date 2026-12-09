@@ -172,6 +172,22 @@ nav button{min-height:58px;display:flex;flex-direction:column;align-items:center
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--ink)}
 .empty{padding:40px 0;color:var(--mu);text-align:center}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:22px 0 6px}
+.rgw{position:relative;width:92px;height:92px;display:grid;place-items:center;border-radius:50%}
+.rgw svg{position:absolute;inset:0}.rg{transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
+.rgn{display:flex;flex-direction:column;align-items:center;line-height:1}.rgn b{font-size:28px;font-weight:300;font-variant-numeric:tabular-nums}.rgn span{font-size:12px;color:var(--mu);margin-top:4px}
+.tdh{font-size:19px;font-weight:500}
+.tdm{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--mu)}.tdm b{color:var(--ink);font-weight:500}.tdm button{color:var(--mu);font-size:13px;text-decoration:underline;text-decoration-color:var(--ln2);text-underline-offset:3px;min-height:28px}
+.quote{font-family:"Noto Serif",Georgia,serif;font-style:italic;color:#b9b9c0;font-size:16.5px;margin:12px 0 8px;line-height:1.5}
+.achs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:20px}
+.ach{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--ln);border-radius:16px;opacity:.55}
+.ach.on{opacity:1;background:linear-gradient(180deg,#17171a,#101012);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ach b{font-weight:500}
+.am{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln2);display:grid;place-items:center}.ach.on .am{background:var(--ink);color:var(--bg);border-color:var(--ink)}.am svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f1f1f3;color:#0a0a0b;border-radius:16px;padding:12px 18px;z-index:40;display:flex;flex-direction:column;min-width:240px;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.5);animation:tin .35s cubic-bezier(.2,.8,.2,1)}
+.toast b{font-weight:600;font-size:14px}.toast span{font-size:14px}
+.toast.out{opacity:0;transform:translate(-50%,10px);transition:.4s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 .fade{animation:fd .22s ease-out}
 @keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fade{animation:none}}
@@ -1804,11 +1820,11 @@ const fmtNum=x=>String(Math.round(x*10000)/10000).replace('.',',');
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
 
 /* ---------- state ---------- */
-const blank=()=>({v:1,t:0,q:{},c:{},b:{},ex:[],d:{},r:{},last:null});
+const blank=()=>({v:1,t:0,q:{},c:{},b:{},ex:[],d:{},r:{},ach:{},goal:40,last:null});
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)return Object.assign(blank(),x)}catch(e){}return blank()}
 let S=load();
 let db=null,uid=null,writing=false,pending=false,sync='local',saveT=null;
-function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,1200)}
+function save(){checkAch();S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,1200)}
 async function push(){if(!db)return;if(writing){pending=true;return}writing=true;
   try{await db.collection('data/users/'+uid).doc('state').set({json:JSON.stringify(S),t:S.t});sync='cloud'}catch(e){sync='err'}
   writing=false;if(pending){pending=false;push()}}
@@ -1818,7 +1834,7 @@ async function initDb(){try{
   if(!d||!u)return;const id=await u.id();if(!id)return;db=d;uid=id;
   const snap=await db.collection('data/users/'+uid).doc('state').get();
   if(snap.exists){const r=snap.data();
-    if(r&&r.json&&r.t>S.t){const x=JSON.parse(r.json);if(x&&x.v===1){S=Object.assign(blank(),x);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(nav.v!=='quiz')render()}}
+    if(r&&r.json&&r.t>S.t){const x=JSON.parse(r.json);if(x&&x.v===1){S=Object.assign(blank(),x);checkAch(true);goalShown=dkey(new Date())+':'+(todayN()>=S.goal);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(nav.v!=='quiz')render()}}
     else if(S.t>((r&&r.t)||0))push();
   }else if(!(snap.metadata&&snap.metadata.fromCache)&&S.t)push();
   sync='cloud';if(nav.v==='home')render();
@@ -1858,6 +1874,42 @@ const IC={
  starf:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>'};
 const topbar=(title,right='')=>`<div class="top"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="sp mu sm">${title}</div>${right}</div>`;
 
+/* ---------- motivation ---------- */
+const LINES=['Одна тема сьогодні — на одну менше в ніч перед іспитом.','Не треба вчити все. Треба вчити щодня.','Формулу пам\'ятаєш, коли розумієш, звідки вона взялась.','Помилка в застосунку коштує нуль балів. На іспиті — ні.','Двадцять хвилин зосереджено краще, ніж дві години з телефоном.','Фізика — головний пріоритет. Почни з неї.','Сильні сторони тримай, слабкі — закривай.','Розбери одну помилку до кінця — це вже прогрес.','Спершу теорія, потім тест. Так запам\'ятовується надовго.','Іспит — це просто ще один тест, до якого ти вже готувався.','Не чекай натхнення. Відкрий тему — натхнення прийде.','Кожна правильна відповідь — бал, який уже твій.'];
+const todayN=()=>S.d[dkey(new Date())]||0;
+function streak(){let n=0;const d=new Date();if(!(S.d[dkey(d)]>=10))d.setDate(d.getDate()-1);while((S.d[dkey(d)]||0)>=10){n++;d.setDate(d.getDate()-1)}return n}
+function readiness(s){const ts=TP.filter(t=>t.subj===s);const th=ts.filter(t=>S.r[t.id]).length/ts.length;return Math.round((0.3*th+0.7*sStat(s).p/100)*100)}
+const totalAns=()=>Object.values(S.q).reduce((a,r)=>a+r[0]+r[1],0);
+const modDone=(s,m)=>{const ts=TP.filter(t=>t.subj===s&&t.mod===m);return ts.every(t=>tStat(t).p>=80)};
+const ACH=[
+ ['first','Перший крок','Перша відповідь',()=>totalAns()>=1],
+ ['a100','Сотня','100 відповідей',()=>totalAns()>=100,()=>totalAns()/100],
+ ['a500','Пів тисячі','500 відповідей',()=>totalAns()>=500,()=>totalAns()/500],
+ ['goal','Ціль дня','Виконати денну ціль',()=>Object.values(S.d).some(v=>v>=S.goal)],
+ ['s3','Три дні поспіль','Серія 3 дні (≥ 10 відповідей на день)',()=>streak()>=3,()=>streak()/3],
+ ['s7','Тиждень','Серія 7 днів',()=>streak()>=7,()=>streak()/7],
+ ['topic','Перша тема','Засвоїти тему на 80%',()=>TP.some(t=>tStat(t).p>=80)],
+ ['clean','Чисто','Тема на 100%',()=>TP.some(t=>tStat(t).p===100)],
+ ['mech','Механік','Засвоїти модуль «Механіка»',()=>modDone('f','Механіка')],
+ ['elec','Електрик','Засвоїти модуль «Електрика»',()=>modDone('f','Електрика')],
+ ['lin','Лінійна алгебра','Засвоїти модуль «Лінійна алгебра»',()=>modDone('m','Лінійна алгебра')],
+ ['thf','Теорія фізики','Прочитати теорію всіх 24 тем',()=>TP.filter(t=>t.subj==='f').every(t=>S.r[t.id]),()=>TP.filter(t=>t.subj==='f'&&S.r[t.id]).length/24],
+ ['thm','Теорія вишмату','Прочитати теорію всіх 22 тем',()=>TP.filter(t=>t.subj==='m').every(t=>S.r[t.id]),()=>TP.filter(t=>t.subj==='m'&&S.r[t.id]).length/22],
+ ['cards','Пам\'ять','100 карток «знаю»',()=>Object.values(S.c).filter(v=>v===1).length>=100,()=>Object.values(S.c).filter(v=>v===1).length/100],
+ ['exam75','Готовий','Пробний іспит від 75%',()=>S.ex.some(e=>e.ok/e.n>=.75)],
+ ['exam90','Відмінник','Пробний іспит від 90% (30+ питань)',()=>S.ex.some(e=>e.n>=30&&e.ok/e.n>=.9)],
+ ['fready','Фізика готова','Готовність до фізики 80%',()=>readiness('f')>=80,()=>readiness('f')/80],
+ ['mready','Вишмат готовий','Готовність до вишмату 80%',()=>readiness('m')>=80,()=>readiness('m')/80]];
+let toastQ=[],goalShown=dkey(new Date())+':'+(todayN()>=S.goal);
+function checkAch(silent){if(!S.ach)S.ach={};ACH.forEach(a=>{if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=Date.now();if(!silent)toastQ.push(['Досягнення',a[1]])}});if(silent)return;
+  const g=dkey(new Date())+':'+(todayN()>=S.goal);if(g!==goalShown){goalShown=g;if(todayN()>=S.goal)toastQ.push(['Ціль дня виконано',todayN()+' відповідей. Так тримати.'])}
+  if(toastQ.length)setTimeout(showToast,350)}
+function showToast(){if(!toastQ.length||document.querySelector('.toast'))return;const [h,t]=toastQ.shift();const el=document.createElement('div');el.className='toast';el.innerHTML='<b></b><span></span>';el.querySelector('b').textContent=h;el.querySelector('span').textContent=t;document.body.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();showToast()},400)},2600)}
+function ring(v,max,size){const r=size/2-4,c=2*Math.PI*r,p=Math.min(1,v/max);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--ln2)" stroke-width="3"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})" class="rg"/></svg>`}
+function vAch(){const got=ACH.filter(a=>S.ach&&S.ach[a[0]]).length;
+  return`<div class="fade">${topbar('Досягнення')}<h1>Досягнення</h1><div class="mu">${got} з ${ACH.length} відкрито</div>
+  <div class="achs">${ACH.map(a=>{const on=S.ach&&S.ach[a[0]];const pr=!on&&a[4]?Math.min(1,a[4]()):0;return`<div class="ach ${on?'on':''}"><div class="am">${on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</div><div><b>${a[1]}</b><div class="mu sm">${a[2]}</div>${pr?`<div class="bar" style="margin-top:8px"><i style="width:${pr*100}%"></i></div>`:''}${on?`<div class="mu sm" style="margin-top:2px">${new Date(on).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})}</div>`:''}</div></div>`}).join('')}</div></div>`}
+
 /* ---------- art ---------- */
 function wave(x0,x1,y,A,k,d){let p='';for(let x=x0;x<=x1;x+=3){const v=y-A*Math.exp(-(x-x0)/d)*Math.sin((x-x0)/k);p+=(p?'L':'M')+x.toFixed(1)+' '+v.toFixed(1)}return p}
 function heroSvg(){
@@ -1886,16 +1938,22 @@ function vHome(){
   const today=new Date();const last=S.last&&BY[S.last];
   const mf=mistakes().length;
   const days=range(14).map(i=>{const d=new Date(today);d.setDate(d.getDate()-13+i);return S.d[dkey(d)]||0});
-  const mx=Math.max(5,...days);const total7=days.slice(7).reduce((a,b)=>a+b,0);
+  const mx=Math.max(S.goal,...days);const total7=days.slice(7).reduce((a,b)=>a+b,0);
   const ex=S.ex[S.ex.length-1];
   return`<div class="fade">
   <div class="hero">${heroSvg()}<div class="dt">${today.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}</div><div class="ht"><h1>Сесія</h1><div class="sub">фізика · вища математика · ВНТУ, зима 2026</div></div></div>
+  <div class="today">
+   <button class="rgw" data-a="goalset" aria-label="Змінити ціль дня">${ring(todayN(),S.goal,92)}<div class="rgn"><b>${todayN()}</b><span>з ${S.goal}</span></div></button>
+   <div class="tdx"><div class="tdh">${todayN()>=S.goal?'Ціль дня виконано':'Сьогодні'}</div><div class="mu sm">${todayN()>=S.goal?'Можна зупинитись або піти на рекорд.':'ще '+pl(S.goal-todayN(),'відповідь','відповіді','відповідей')+' до цілі'}</div>
+   <div class="tdm"><span><b>${streak()}</b> ${streak()===1?'день':streak()>=2&&streak()<=4?'дні':'днів'} поспіль</span><button data-a="go" data-x="ach"><b>${ACH.filter(a=>S.ach&&S.ach[a[0]]).length}</b>/${ACH.length} досягнень</button></div></div>
+  </div>
+  <p class="quote">${LINES[Math.floor(Date.now()/864e5)%LINES.length]}</p>
   <div style="margin-top:6px">${['f','m'].map(s=>{const st=sStat(s);return`
    <button class="cd" style="width:100%;text-align:left" data-a="tab" data-x="${s}">
     <div><div class="nm">${SUBJ[s].full}</div><div class="mu sm">${SUBJ[s].date} · ауд. ${SUBJ[s].room}</div></div>
     <div class="big" id="cd-${s}">${cdHtml(s)}</div>
-    <div class="bar"><i style="width:${st.p}%"></i></div>
-    <div class="meta"><span class="nw">засвоєно ${st.p}%</span><span class="nw">${st.ok} з ${st.n} питань</span><span class="nw">консультація ${SUBJ[s].cd}</span><span class="nw">${planText(s)}</span></div>
+    <div class="bar"><i style="width:${readiness(s)}%"></i></div>
+    <div class="meta"><span class="nw" style="color:var(--ink)">готовність ${readiness(s)}%</span><span class="nw">засвоєно ${st.p}%</span><span class="nw">${st.ok} з ${st.n} питань</span><span class="nw">консультація ${SUBJ[s].cd}</span><span class="nw">${planText(s)}</span></div>
    </button>`}).join('')}</div>
   <div class="acts">
    ${['f','m'].map(s=>{const t=nextTopic(s);return t?`<button class="act" data-a="topic" data-x="${t.id}"><span>${S.r[t.id]?'Далі: тест':'Далі: теорія'} · ${SUBJ[s].name}</span><b>${t.no}. ${t.title}</b></button>`:''}).join('')}
@@ -1906,8 +1964,8 @@ function vHome(){
    ${last?`<button class="act wide" data-a="topic" data-x="${last.id}"><span>Продовжити</span><b style="text-align:right">${last.title}</b></button>`:''}
   </div>
   <h2>Активність</h2>
-  <div class="mu sm">${pl(total7,'відповідь','відповіді','відповідей')} за 7 днів</div>
-  <div class="days" aria-label="Відповіді за 14 днів">${days.map((v,i)=>`<i class="${i===13?'t':''}" style="height:${Math.max(4,v/mx*100)}%" title="${v}"></i>`).join('')}</div>
+  <div class="mu sm">${pl(total7,'відповідь','відповіді','відповідей')} за 7 днів · білим — дні з виконаною ціллю</div>
+  <div class="days" aria-label="Відповіді за 14 днів">${days.map((v,i)=>`<i class="${v>=S.goal?'t':''}" style="height:${Math.max(4,v/mx*100)}%" title="${v}"></i>`).join('')}</div>
   <div class="rule" style="margin-top:34px"></div>
   <div class="mu sm" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${sync==='cloud'?'Прогрес синхронізується з акаунтом':sync==='err'?'Прогрес збережено на цьому пристрої':'Прогрес зберігається на цьому пристрої'}</span><span style="display:flex;gap:16px"><button class="mu sm" data-a="backup" style="text-decoration:underline;text-underline-offset:3px;min-height:32px">Резервна копія</button><button class="mu sm" data-a="reset" style="text-decoration:underline;text-underline-offset:3px;min-height:32px">Скинути прогрес</button></span></div>
   </div>`}
@@ -2003,7 +2061,7 @@ function vResult(){
   const bad=Q.items.filter(it=>!it.ok);
   const grade=ok/n>=.9?'Відмінно':ok/n>=.75?'Добре':ok/n>=.6?'Задовільно':'Варто повторити теорію';
   let h=`<div class="fade"><div class="top"><div class="sp mu sm">${esc(Q.title)}</div></div>
-  <div class="score">${ok}<small> / ${n}</small></div><div class="mu">${Math.round(ok/n*100)}% · ${grade} · ${fmtT(sec)}</div>
+  <div class="score">${ok}<small> / ${n}</small></div><div class="mu">${Math.round(ok/n*100)}% · ${grade} · ${fmtT(sec)}</div><div class="mu sm" style="margin-top:6px">Сьогодні ${todayN()} з ${S.goal} · серія ${streak()} дн</div>
   <div class="stack">${bad.length?`<button class="btn" data-a="redo">Повторити помилки (${bad.length})</button>`:''}<button class="btn2" data-a="tab" data-x="home">На головну</button></div>`;
   if(bad.length){h+='<h2>Розбір</h2>'+bad.map(it=>{const q=it.t.qs[it.i];const num=isNum(q);
     const yours=num?(it.val.trim()?esc(it.val):'—'):(it.pick===null?'—':optLabel(q,it.pick));
@@ -2049,7 +2107,7 @@ function vSearch(){return`<div class="fade"><div class="top"><div class="sp mu s
 /* ---------- render ---------- */
 function render(){
   let h;const v=nav.v;
-  if(v==='home')h=vHome();else if(v==='subj')h=vSubj(nav.p.s);else if(v==='topic')h=vTopic(nav.p.id);else if(v==='quiz')h=vQuiz();else if(v==='result')h=vResult();else if(v==='exam')h=vExam();else if(v==='mis')h=vMis();else if(v==='search')h=vSearch();else h=vHome();
+  if(v==='home')h=vHome();else if(v==='subj')h=vSubj(nav.p.s);else if(v==='topic')h=vTopic(nav.p.id);else if(v==='quiz')h=vQuiz();else if(v==='result')h=vResult();else if(v==='exam')h=vExam();else if(v==='mis')h=vMis();else if(v==='search')h=vSearch();else if(v==='ach')h=vAch();else h=vHome();
   app.innerHTML=h;
   const cur=v==='subj'?nav.p.s:v==='topic'?BY[nav.p.id].subj:['home','mis','search'].includes(v)?v:v==='exam'||v==='quiz'||v==='result'?'':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.x===cur));
@@ -2101,6 +2159,8 @@ document.addEventListener('click',e=>{
   if(a==='redo'){const bad=Q.items.filter(it=>!it.ok).map(it=>[it.t,it.i]);startQuiz(shuffle(bad),'learn','Повтор помилок');return}
   if(a==='reset'){confirmReset();return}
   if(a==='backup'){backupModal();return}
+  if(a==='goalset'){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3 style="margin-top:0">Ціль на день</h3><p class="mu sm">Скільки відповідей на питання за день. До фізики ${cdParts(SUBJ.f.exam)?cdParts(SUBJ.f.exam).d:0} дн — радимо 40–60.</p><div class="seg">${[20,40,60,80].map(k=>`<button class="${S.goal===k?'on':''}" data-a="goal" data-x="${k}">${k}</button>`).join('')}</div><button class="btn2" data-a="mclose">Закрити</button></div>`;document.body.appendChild(m);return}
+  if(a==='goal'){S.goal=+x;goalShown=dkey(new Date())+':'+(todayN()>=S.goal);save();b.closest('.modal').remove();render();return}
   if(a==='bkcopy'){const t=document.getElementById('bk');const msg=document.getElementById('bkmsg');const done=()=>{msg.textContent='Скопійовано'};try{navigator.clipboard.writeText(t.value).then(done,()=>{t.select();msg.textContent='Виділено, скопіюй вручну'})}catch(err){t.select();msg.textContent='Виділено, скопіюй вручну'}return}
   if(a==='bkload'){const msg=document.getElementById('bkmsg');try{const x=JSON.parse(document.getElementById('bki').value.trim());if(!x||x.v!==1||typeof x.q!=='object')throw 0;S=Object.assign(blank(),x);save();b.closest('.modal').remove();render()}catch(err){msg.textContent='Код не розпізнано'}return}
   if(a==='mclose'){b.closest('.modal').remove();return}
@@ -2112,7 +2172,7 @@ document.addEventListener('keydown',e=>{if(nav.v!=='quiz'||!Q)return;if(e.target
   if(!isNum(q)&&/^[1-4]$/.test(e.key)){const o=it.ord[+e.key-1];if(o===undefined)return;if(Q.mode==='exam'){it.pick=o;it.ok=o===0;render()}else if(!it.done)answer(o)}
   else if(e.key==='Enter'){if(Q.mode==='exam'||it.done)nextQ()}});
 setInterval(()=>{if(nav.v!=='home')return;['f','m'].forEach(s=>{const el=document.getElementById('cd-'+s);if(el)el.innerHTML=cdHtml(s)})},30000);
-render();
+checkAch(true);render();
 setTimeout(initDb,0);
 }
 
