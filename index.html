@@ -234,6 +234,15 @@ nav button.on{color:var(--ink)}
 .ckb{margin-top:6px}.ckg{font-size:17px;margin:2px 0 4px}.lbad{color:var(--bad)}
 .sc{display:grid;gap:0;border-top:1px solid var(--ln)}.sc div{display:grid;grid-template-columns:2.6em 5.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14.5px}.sc b{font-weight:500}
 .row.off{opacity:.4}
+.qk{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.qfig{margin-top:12px}.qt .fig{max-height:260px}
+.mt{margin-top:16px;border-top:1px solid var(--ln)}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mr .mc{grid-column:1/-1;font-size:13px;color:var(--ok)}
+.mr.ok .ml{color:var(--ok)}.mr.bad .ml{color:var(--bad)}
+.mr select{appearance:none;-webkit-appearance:none;background:var(--s1);color:var(--ink);border:1px solid var(--ln2);border-radius:10px;height:42px;font-size:16px;text-align:center;text-align-last:center;font-family:inherit}
+.mrt{margin-top:14px;display:grid;gap:8px}.mrt div{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:8px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:15px}.mrt b{font-weight:500;color:var(--mu)}
+#mmsg{margin-top:8px;color:var(--bad)}
 html.locked #app,html.locked nav{display:none!important}html:not(.locked) #gate{display:none}#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.gw{width:100%;max-width:380px}.gw h1{font-size:44px;margin:6px 0 8px}.gl{font-size:13px;color:var(--mu)}.gw .sbox{margin:22px 0 12px;text-align:center;letter-spacing:.18em;font-size:20px;text-transform:uppercase}.gw #gm{margin-top:12px;min-height:18px;text-align:center}</style>
 </head>
 <body>
@@ -3794,12 +3803,36 @@ async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.w
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&nav.v==='lec')wake(true)});
 function lecDone(id){const n=lwN();toastQ.push(['Лекцію переписано',n+' з '+TP.length+' · '+(n===TP.length?'конспект готовий':'так тримати')])}
 
+/* ---------- generated question formats ---------- */
+const isMatch=q=>q[1]==='MATCH';
+function rng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+function sshuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function genQs(){TP.forEach((t,ti)=>{const r=rng(ti*7919+17);const out=[];
+  const mod=TP.filter(x=>x.subj===t.subj&&x.mod===t.mod),subj=TP.filter(x=>x.subj===t.subj);
+  const pool=(mod.length>1?mod:subj).flatMap(x=>x.fc).filter(c=>!t.fc.includes(c));
+  const others=c=>sshuf(t.fc.filter(x=>x!==c).concat(sshuf(pool,r)),r);
+  t.fc.forEach((c,k)=>{const o=others(c);
+    if(k%2===0){const w=[...new Set(o.map(x=>x[1]).filter(x=>x!==c[1]))].slice(0,3);if(w.length===3)out.push(['<span class="qk">Вибери правильне</span>'+c[0]+' — це…',[c[1],...w],'Правильно: '+c[0]+' — '+c[1]+'.'])}
+    else{const w=[...new Set(o.map(x=>x[0]).filter(x=>x!==c[0]))].slice(0,3);if(w.length===3)out.push(['<span class="qk">Впізнай</span>Що описує запис: '+c[1]+'?',[c[0],...w],c[1]+' — це '+c[0]+'.'])}});
+  for(let k=0;k+3<t.fc.length+(t.fc.length%4?4-t.fc.length%4:0)&&k<8;k+=4){let pr=t.fc.slice(k,k+4);if(pr.length<4)pr=pr.concat(sshuf(t.fc.filter(x=>!pr.includes(x)),r).slice(0,4-pr.length));if(pr.length===4)out.push(['<span class="qk">Встанови відповідність</span>Зістав поняття і формули (означення).','MATCH','Правильні пари: '+pr.map(p=>p[0]+' — '+p[1]).join('; ')+'.',pr])}
+  if(t.fc.length>=3&&pool.length){const tr=sshuf(t.fc,r).slice(0,3);const wc=sshuf(t.fc.filter(x=>!tr.includes(x)).concat(pool),r)[0];const fake=[tr[0][0],wc[1]];
+    if(wc[1]!==tr[0][1])out.push(['<span class="qk">Знайди помилку</span>Яке твердження НЕПРАВИЛЬНЕ?',[fake[0]+': '+fake[1],tr[1][0]+': '+tr[1][1],tr[2][0]+': '+tr[2][1],...(t.fc.length>3?[(t.fc.find(x=>!tr.includes(x)&&x!==wc)||tr[1]).map(String).join(': ')]:[])].filter((v,i,a)=>a.indexOf(v)===i),'Помилка: «'+fake[0]+'» насправді — '+tr[0][1]+'.'])}
+  const F=(window.FIG&&FIG[t.id])||[];const sf=subj.flatMap(x=>(window.FIG&&FIG[x.id])||[]);
+  F.forEach(f=>{const w=sshuf(sf.filter(x=>x!==f),r).slice(0,3).map(x=>x.cap);if(w.length===3)out.push(['<span class="qk">Задача з малюнком</span>Що зображено на малюнку?<div class="lfig qfig">'+f.svg+'</div>',[f.cap,...w],'Це: '+f.cap+'. Малюнок є в конспекті цієї теми.'])});
+  t.gq=out})}
+genQs();
+const QQ=(t,i)=>typeof i==='string'?t.gq[+i.slice(1)]:t.qs[i];
+const qOf=it=>QQ(it.t,it.i);
+const allQ=t=>t.qs.map((_,i)=>i).concat(t.gq.map((_,i)=>'g'+i));
+
 /* ---------- checks (VNTU grading) ---------- */
 const ECTS=[[90,'A','відмінно'],[82,'B','добре'],[74,'C','добре'],[64,'D','задовільно'],[60,'E','задовільно'],[35,'FX','незадовільно'],[0,'F','незадовільно']];
 const gradeOf=p=>{const g=ECTS.find(x=>p>=x[0]);return{l:g[1],nat:g[2],zal:p>=60?'зараховано':'не зараховано',pass:p>=60}};
-function pickQs(ts,nM,nN){const mods=[...new Set(ts.map(t=>t.mod))];const pool=(num)=>mods.map(m=>shuffle(ts.filter(t=>t.mod===m).flatMap(t=>t.qs.map((q,i)=>[t,i]).filter(([t2,i2])=>isNum(t2.qs[i2])===num))));
+const seenT=([t,i])=>{const r=S.q[qid(t,i)];return r?r[3]:0};
+const fresh=a=>shuffle(a).map(x=>[x,seenT(x)+Math.random()*36e5*6]).sort((p,q)=>p[1]-q[1]).map(x=>x[0]);
+function pickQs(ts,nM,nN){const mods=[...new Set(ts.map(t=>t.mod))];const pool=(num)=>mods.map(m=>fresh(ts.filter(t=>t.mod===m).flatMap(t=>allQ(t).map(i=>[t,i])).filter(([t2,i2])=>isNum(QQ(t2,i2))===num)));
   const take=(pl,n)=>{const out=[];let k=0;while(out.length<n&&pl.some(p=>p.length)){const p=pl[k%pl.length];if(p.length)out.push(p.shift());k++}return out};
-  const a=take(pool(false),nM),b=take(pool(true),nN);const rest=shuffle(ts.flatMap(t=>t.qs.map((_,i)=>[t,i]))).filter(x=>!a.concat(b).some(y=>y[0]===x[0]&&y[1]===x[1]));
+  const a=take(pool(false),nM),b=take(pool(true),nN);const rest=fresh(ts.flatMap(t=>allQ(t).map(i=>[t,i]))).filter(x=>!a.concat(b).some(y=>y[0]===x[0]&&y[1]===x[1]));
   return shuffle(a).concat(shuffle(b)).concat(rest.slice(0,Math.max(0,nM+nN-a.length-b.length)))}
 const CK={b:{n:'Екзаменаційний білет',m:15,k:10,min:45},mod:{n:'Модульна контрольна',m:10,k:5,min:20},t:{n:'Контрольна по темі',m:6,k:4,min:12}};
 const wr=t=>!!S.lw[t.id];
@@ -3980,26 +4013,27 @@ function vTopic(id){
 let Q=null,timerI=null;
 function startQuiz(items,mode,title,limit){
   if(!items.length)return;
-  Q={items:items.map(([t,i])=>({t,i,ord:isNum(t.qs[i])?null:shuffle(range(t.qs[i][1].length)),pick:null,val:'',ok:null,done:false})),k:0,mode,title,start:Date.now(),limit:limit||0};
+  Q={items:items.map(([t,i])=>({t,i,ord:isNum(QQ(t,i))?null:isMatch(QQ(t,i))?shuffle(range(4)):shuffle(range(QQ(t,i)[1].length)),mv:[null,null,null,null],pick:null,val:'',ok:null,done:false})),k:0,mode,title,start:Date.now(),limit:limit||0};
   go('quiz');startTimer()}
 function startTimer(){clearInterval(timerI);if(!Q||!Q.limit)return;timerI=setInterval(()=>{if(!Q){clearInterval(timerI);return}const el=document.getElementById('tmr');const left=Q.limit-(Date.now()-Q.start)/1000;if(left<=0){clearInterval(timerI);finish();return}if(el){el.textContent=fmtT(left);el.classList.toggle('low',left<60)}},1000)}
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 function checkNum(q,v){const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.').replace('−','-'));let y=x;const fr=String(v).replace(/\s/g,'').replace('−','-').match(/^(-?\d+(?:[.,]\d+)?)\/(\d+(?:[.,]\d+)?)$/);if(fr)y=parseFloat(fr[1].replace(',','.'))/parseFloat(fr[2].replace(',','.'));if(!isFinite(y))return null;const a=q[1];return Math.abs(y-a)<=Math.max(Math.abs(a)*0.02,0.006)}
-function answer(o){const it=Q.items[Q.k];if(it.done&&Q.mode==='learn')return;const q=it.t.qs[it.i];
-  if(isNum(q)){const r=checkNum(q,it.val);if(r===null){const el=document.getElementById('numi');if(el){el.classList.add('bad');el.focus()}return}it.ok=r}
+function answer(o){const it=Q.items[Q.k];if(it.done&&Q.mode==='learn')return;const q=qOf(it);
+  if(isMatch(q)){if(it.mv.some(v=>v===null)){const el=document.getElementById('mmsg');if(el)el.textContent='Обери пару для кожного рядка.';return}it.ok=it.mv.every((v,j)=>v===j)}
+  else if(isNum(q)){const r=checkNum(q,it.val);if(r===null){const el=document.getElementById('numi');if(el){el.classList.add('bad');el.focus()}return}it.ok=r}
   else{it.pick=o;it.ok=o===0}
   if(Q.mode==='learn'){it.done=true;record(it.t,it.i,it.ok);save()}
   render()}
-function nextQ(){if(Q.mode==='exam'){const it=Q.items[Q.k];if(isNum(it.t.qs[it.i])&&it.val.trim()){const r=checkNum(it.t.qs[it.i],it.val);it.ok=r===null?false:r}}
+function nextQ(){if(Q.mode==='exam'){const it=Q.items[Q.k];if(isMatch(qOf(it))&&it.mv.some(v=>v!==null))it.ok=it.mv.every((v,j)=>v===j);if(isNum(qOf(it))&&it.val.trim()){const r=checkNum(qOf(it),it.val);it.ok=r===null?false:r}}
   if(Q.k<Q.items.length-1){Q.k++;render();window.scrollTo(0,0)}else finish()}
-function finish(){clearInterval(timerI);if(!Q)return;Q.end=Date.now();Q.items.forEach(it=>{const q=it.t.qs[it.i];if(Q.mode==='exam'&&isNum(q)&&it.val.trim()){const r=checkNum(q,it.val);it.ok=r===null?false:r}});
-  if(Q.mode==='exam'){Q.items.forEach(it=>{const q=it.t.qs[it.i];const ans=isNum(q)?it.val.trim()!=='':it.pick!==null;if(ans){it.done=true;record(it.t,it.i,!!it.ok)}});
+function finish(){clearInterval(timerI);if(!Q)return;Q.end=Date.now();Q.items.forEach(it=>{const q=qOf(it);if(Q.mode==='exam'&&isNum(q)&&it.val.trim()){const r=checkNum(q,it.val);it.ok=r===null?false:r}});
+  if(Q.mode==='exam'){Q.items.forEach(it=>{const q=qOf(it);if(isMatch(q)&&it.mv.some(v=>v!==null))it.ok=it.mv.every((v,j)=>v===j);const ans=isMatch(q)?it.mv.some(v=>v!==null):isNum(q)?it.val.trim()!=='':it.pick!==null;if(ans){it.done=true;record(it.t,it.i,!!it.ok)}});
     if(Q.ck){const p=Math.round(Q.items.filter(it=>it.ok).length/Q.items.length*100);const r=S.ck[Q.ck]||{best:0,last:0,n:0};r.last=p;r.best=Math.max(r.best,p);r.n++;r.ts=Date.now();S.ck[Q.ck]=r;Q.pts=p}else{S.ex.push({s:Q.subj,n:Q.items.length,ok:Q.items.filter(it=>it.ok).length,sec:Math.round((Q.end-Q.start)/1000),ts:Date.now()});if(S.ex.length>30)S.ex.shift()}save()}
   nav={v:'result',p:{}};render();window.scrollTo(0,0)}
 
 function optLabel(q,o){return q[1][o]}
 function vQuiz(){
-  if(!Q)return vHome();const it=Q.items[Q.k];const q=it.t.qs[it.i];const id=qid(it.t,it.i);const L='АБВГДЕ';
+  if(!Q)return vHome();const it=Q.items[Q.k];const q=qOf(it);const id=qid(it.t,it.i);const L='АБВГДЕ';
   const learn=Q.mode==='learn';const shown=learn&&it.done;
   let h=`<div class="fade"><div class="qh"><button class="ib" data-a="qexit" aria-label="Вийти">${IC.x}</button><div class="ctr">${Q.k+1} / ${Q.items.length}${Q.limit?` · <span id="tmr" class="timer">${fmtT(Q.limit-(Date.now()-Q.start)/1000)}</span>`:''}</div><button class="ib star ${S.b[id]?'on':''}" data-a="star" aria-label="В обрані">${S.b[id]?IC.starf:IC.star}</button></div>
   <div class="bar qprog"><i style="width:${(Q.k+(shown?1:0))/Q.items.length*100}%"></i></div>
@@ -4009,13 +4043,16 @@ function vQuiz(){
     const cls=shown?(it.ok?'ok':'bad'):'';
     h+=`<form class="numf" data-f="num"><input id="numi" class="${cls}" inputmode="decimal" autocomplete="off" placeholder="Відповідь" value="${esc(it.val)}" ${shown?'readonly':''} aria-label="Числова відповідь"><span class="u">${q[2]}</span></form>
     <div class="mu sm" style="margin-top:8px">Кома або крапка; можна дріб 1/6. Допуск ±2%.</div>`;
+  }else if(isMatch(q)){const P=q[3];
+    h+='<div class="mt">'+P.map((p,j)=>{const c=shown?(it.mv[j]===j?'ok':'bad'):'';return`<div class="mr ${c}"><div class="ml">${j+1}. ${p[0]}</div><select data-m="${j}" ${shown?'disabled':''} aria-label="Пара для ${j+1}"><option value="">—</option>${it.ord.map((o,k)=>`<option value="${o}" ${it.mv[j]===o?'selected':''}>${L[k]}</option>`).join('')}</select>${shown&&it.mv[j]!==j?`<span class="mc">правильно: ${L[it.ord.indexOf(j)]}</span>`:''}</div>`}).join('')+'</div>';
+    h+='<div class="mrt">'+it.ord.map((o,k)=>`<div><b>${L[k]}</b><span>${P[o][1]}</span></div>`).join('')+'</div><div id="mmsg" class="mu sm"></div>';
   }else{
     h+='<div class="opts">'+it.ord.map((o,j)=>{let c='';if(shown){c=o===0?'ok':o===it.pick?'bad':'dim'}else if(it.pick===o)c='sel';return`<button class="opt ${c}" data-a="opt" data-x="${o}"><span class="l">${L[j]}</span><span>${optLabel(q,o)}</span></button>`}).join('')+'</div>';
   }
   if(shown){h+=`<div class="fb"><div class="h ${it.ok?'ok':'bad'}">${it.ok?'Правильно':'Неправильно'}${isNum(q)&&!it.ok?` · відповідь ${fmtNum(q[1])} ${q[2]}`:''}</div><div>${isNum(q)?q[3]:q[2]}</div></div>`}
   const last=Q.k===Q.items.length-1;
   if(learn){
-    if(!shown)h+=isNum(q)?`<div class="stack"><button class="btn" data-a="numgo">Перевірити</button><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`:`<div class="stack"><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`;
+    if(!shown)h+=isNum(q)||isMatch(q)?`<div class="stack"><button class="btn" data-a="numgo">Перевірити</button><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`:`<div class="stack"><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`;
     else h+=`<div class="stack"><button class="btn" data-a="next">${last?'Результат':'Далі'}</button></div>`;
   }else{
     h+=`<div class="qnav"><button class="btn2" data-a="prev" ${Q.k?'':'disabled'} style="width:auto">Назад</button><button class="btn" data-a="next">${last?'Завершити':'Далі'}</button></div>`;
@@ -4030,9 +4067,9 @@ function vResult(){
   ${Q.ck?(()=>{const p=Math.round(ok/n*100),g=gradeOf(p);const mods={};Q.items.forEach(it=>{const m=it.t.mod;mods[m]=mods[m]||[0,0];mods[m][1]++;if(it.ok)mods[m][0]++});const weak=Object.entries(mods).filter(([m,v])=>v[0]/v[1]<.6).map(([m])=>m);
     return`<div class="score">${p}<small> балів · ${g.l}</small></div><div class="ckg ${g.pass?'':'lbad'}">${g.nat[0].toUpperCase()+g.nat.slice(1)}${g.l==='FX'?' (з можливістю повторного складання)':g.l==='F'?' (з повторним вивченням)':''} · ${g.zal}</div><div class="mu">${ok} з ${n} правильно · ${fmtT(sec)}</div>${weak.length?`<div class="mu sm" style="margin-top:8px">Повтори: ${weak.join(', ')}</div>`:''}`})():`<div class="score">${ok}<small> / ${n}</small></div><div class="mu">${Math.round(ok/n*100)}% · ${grade} · ${fmtT(sec)}</div>`}<div class="mu sm" style="margin-top:6px">Сьогодні ${todayN()} з ${S.goal} · серія ${streak()} дн</div>
   <div class="stack">${bad.length?`<button class="btn" data-a="redo">Повторити помилки (${bad.length})</button>`:''}<button class="btn2" data-a="tab" data-x="home">На головну</button></div>`;
-  if(bad.length){h+='<h2>Розбір</h2>'+bad.map(it=>{const q=it.t.qs[it.i];const num=isNum(q);
-    const yours=num?(it.val.trim()?esc(it.val):'—'):(it.pick===null?'—':optLabel(q,it.pick));
-    const right=num?fmtNum(q[1])+' '+q[2]:q[1][0];
+  if(bad.length){h+='<h2>Розбір</h2>'+bad.map(it=>{const q=qOf(it);const num=isNum(q);
+    const mt=isMatch(q);const yours=mt?(it.mv.some(v=>v!==null)?it.mv.map((v,j)=>(j+1)+'→'+(v===null?'—':q[3][v][1])).join('; '):'—'):num?(it.val.trim()?esc(it.val):'—'):(it.pick===null?'—':optLabel(q,it.pick));
+    const right=mt?'див. пояснення':num?fmtNum(q[1])+' '+q[2]:q[1][0];
     return`<div class="rv"><div class="qtag">${it.t.title}</div><div style="margin-top:4px">${q[0]}</div><div class="a"><span class="bad">Ваша: ${yours}</span> · <span class="ok">Правильно: ${right}</span></div><div class="mu sm" style="margin-top:6px">${num?q[3]:q[2]}</div></div>`}).join('')}
   return h+'</div>'}
 
@@ -4145,8 +4182,9 @@ document.addEventListener('click',e=>{
   if(a==='mreset'){S=blank();save();b.closest('.modal').remove();render();return}
 });
 document.addEventListener('submit',e=>{if(e.target.dataset.f==='num'){e.preventDefault();const i=document.getElementById('numi');if(!Q)return;const it=Q.items[Q.k];it.val=i.value;if(Q.mode==='learn'){if(it.done)nextQ();else answer()}else nextQ()}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.m!==undefined&&Q){const it=Q.items[Q.k];it.mv[+e.target.dataset.m]=e.target.value===''?null:+e.target.value;const el=document.getElementById('mmsg');if(el)el.textContent=''}});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){UI.sq=e.target.value;document.getElementById('sres').innerHTML=searchHtml(UI.sq)}if(e.target.id==='numi'&&Q){Q.items[Q.k].val=e.target.value;e.target.classList.remove('bad')}});
-document.addEventListener('keydown',e=>{if(nav.v!=='quiz'||!Q)return;if(e.target.tagName==='INPUT')return;const it=Q.items[Q.k];const q=it.t.qs[it.i];
+document.addEventListener('keydown',e=>{if(nav.v!=='quiz'||!Q)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const it=Q.items[Q.k];const q=qOf(it);
   if(!isNum(q)&&/^[1-4]$/.test(e.key)){const o=it.ord[+e.key-1];if(o===undefined)return;if(Q.mode==='exam'){it.pick=o;it.ok=o===0;render()}else if(!it.done)answer(o)}
   else if(e.key==='Enter'){if(Q.mode==='exam'||it.done)nextQ()}});
 setInterval(()=>{if(nav.v!=='home')return;['f','m'].forEach(s=>{const el=document.getElementById('cd-'+s);if(el)el.innerHTML=cdHtml(s)})},30000);
