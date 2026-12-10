@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "codes": [
+  {
+   "id": "owner",
+   "h": "7fe91c6c499779f19c61ab73e59dc3e00460669c54bfe947ba213d5e97b0ec95"
+  },
+  {
+   "id": "g1",
+   "h": "b40f50bc2ada5da876747eff010136303eb6b174b5cea1531631f74696bdf369"
+  },
+  {
+   "id": "g2",
+   "h": "2767ed7dd4a4df4f696c7518437f8d0ca82713ba64cb57274608736b538771bd"
+  },
+  {
+   "id": "g3",
+   "h": "67251acd9298ec35a55e40eb5b6d7b1360f26a55ebf36cfe48462fdf416ae7fe"
+  },
+  {
+   "id": "g4",
+   "h": "3e1db12a466048fba2434eb4c0d25cb62d9a32204d7a238d9856c44ecc2e9deb"
+  },
+  {
+   "id": "g5",
+   "h": "d7cc912130e0b3c9d6d9ef9b07108880a980adf6cc474b5d692594f936fb35aa"
+  },
+  {
+   "id": "g6",
+   "h": "72626b7af578fa660db7e1519a6a505aa4beb9a982c2ddfd75447b688d093310"
+  },
+  {
+   "id": "g7",
+   "h": "ab95ac83b4614cea4fd6cf5642a533873d945c01fe02c218081241e75710d544"
+  },
+  {
+   "id": "g8",
+   "h": "f5a4c428a9a1f486cc9661caff86104b0abaf52eee75249eb4eccac22dcb13af"
+  }
+ ]
+}

@@ -231,9 +231,32 @@ nav button.on{color:var(--ink)}
 .lfig{border:1px solid var(--ln);border-radius:12px;padding:12px 10px;margin:4px 0 6px;background-color:#0e0e10;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:14px 14px}
 .lcap{font-size:13.5px;color:var(--mu);text-align:center}
 .lec.big .lcap{font-size:16px}
-</style>
+html.locked #app,html.locked nav{display:none!important}html:not(.locked) #gate{display:none}#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.gw{width:100%;max-width:380px}.gw h1{font-size:44px;margin:6px 0 8px}.gl{font-size:13px;color:var(--mu)}.gw .sbox{margin:22px 0 12px;text-align:center;letter-spacing:.18em;font-size:20px;text-transform:uppercase}.gw #gm{margin-top:12px;min-height:18px;text-align:center}</style>
 </head>
 <body>
+<div id="gate"><form class="gw" id="gform" autocomplete="off">
+<div class="gl">ВНТУ · зима 2026</div><h1>Сесія</h1>
+<p class="mu">Фізика і вища математика: теорія, тести, конспекти. Введи свій код доступу.</p>
+<input id="gc" class="sbox" placeholder="XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" maxlength="12">
+<button class="btn" type="submit">Увійти</button><div id="gm" class="mu sm"></div></form></div>
+<script>
+(function(){const K='sesiya-access',I='sesiya-gate-init',H=document.documentElement;let acc=null;
+try{acc=JSON.parse(localStorage.getItem(K))}catch(e){}
+try{if(!localStorage.getItem(I)){if(!acc&&localStorage.getItem('vntu-prep-v1')){acc={id:'owner',legacy:1};localStorage.setItem(K,JSON.stringify(acc))}localStorage.setItem(I,'1')}}catch(e){}
+if(!acc)H.classList.add('locked');
+const msg=t=>{document.getElementById('gm').textContent=t};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sesiya:'+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function list(){const r=await fetch('access.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return(await r.json()).codes}
+async function verify(){if(!acc||acc.legacy)return;try{const l=await list();if(!l.some(c=>c.h===acc.h)){localStorage.removeItem(K);acc=null;H.classList.add('locked');msg('Доступ за цим кодом вимкнено.')}}catch(e){}}
+document.getElementById('gform').addEventListener('submit',async e=>{e.preventDefault();const v=document.getElementById('gc').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(v.length<8){msg('Код має 8 символів.');return}msg('Перевіряю…');
+ try{const h=await sha(v);const l=await list();const m=l.find(c=>c.h===h);
+  if(!m){msg('Код не підходить.');return}acc={id:m.id,h};localStorage.setItem(K,JSON.stringify(acc));H.classList.remove('locked');msg('');window.scrollTo(0,0)}
+ catch(err){msg('Потрібен інтернет для входу.')}});
+verify();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verify()});
+})();
+</script>
+
 <div id="app"><h1>Сесія</h1><p class="mu">Завантаження…</p></div>
 <nav id="nav"><div>
 <button data-a="tab" data-x="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>Головна</button>
