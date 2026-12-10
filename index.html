@@ -243,6 +243,14 @@ nav button.on{color:var(--ink)}
 .mr select{appearance:none;-webkit-appearance:none;background:var(--s1);color:var(--ink);border:1px solid var(--ln2);border-radius:10px;height:42px;font-size:16px;text-align:center;text-align-last:center;font-family:inherit}
 .mrt{margin-top:14px;display:grid;gap:8px}.mrt div{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:8px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:15px}.mrt b{font-weight:500;color:var(--mu)}
 #mmsg{margin-top:8px;color:var(--bad)}
+.ow{margin-top:8px;font-size:14.5px;color:#cfcfd4}.ow ul{margin:4px 0 0;padding-left:1.1em}.ow li{margin:3px 0}
+.rs{color:var(--mu);font-size:13px}.dg{margin-top:8px;font-size:14.5px;color:#e8c98f}
+.rem{margin-top:12px;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,#131316,#0f0f11)}
+.rh{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.rem .th h3{margin-top:6px;font-size:16px}.rem .th p,.rem .th li{font-size:15px}
+.rc{display:grid;gap:6px;margin-top:8px}.rc div{display:grid;gap:2px;font-size:14.5px;border-top:1px solid var(--ln);padding-top:8px}.rc b{font-weight:500}.rc span{color:#cfcfd4}
+.rx{margin-top:8px;font-size:15px}.rmd{margin-top:8px}.rmd summary{cursor:pointer;color:var(--mu);font-size:13.5px;min-height:32px;display:flex;align-items:center}.rmd .rem{margin-top:4px}
+.rmd .rh{display:none}
 html.locked #app,html.locked nav{display:none!important}html:not(.locked) #gate{display:none}#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.gw{width:100%;max-width:380px}.gw h1{font-size:44px;margin:6px 0 8px}.gl{font-size:13px;color:var(--mu)}.gw .sbox{margin:22px 0 12px;text-align:center;letter-spacing:.18em;font-size:20px;text-transform:uppercase}.gw #gm{margin-top:12px;min-height:18px;text-align:center}</style>
 </head>
 <body>
@@ -3812,18 +3820,31 @@ function genQs(){TP.forEach((t,ti)=>{const r=rng(ti*7919+17);const out=[];
   const pool=(mod.length>1?mod:subj).flatMap(x=>x.fc).filter(c=>!t.fc.includes(c));
   const others=c=>sshuf(t.fc.filter(x=>x!==c).concat(sshuf(pool,r)),r);
   t.fc.forEach((c,k)=>{const o=others(c);
-    if(k%2===0){const w=[...new Set(o.map(x=>x[1]).filter(x=>x!==c[1]))].slice(0,3);if(w.length===3)out.push(['<span class="qk">Вибери правильне</span>'+c[0]+' — це…',[c[1],...w],'Правильно: '+c[0]+' — '+c[1]+'.'])}
-    else{const w=[...new Set(o.map(x=>x[0]).filter(x=>x!==c[0]))].slice(0,3);if(w.length===3)out.push(['<span class="qk">Впізнай</span>Що описує запис: '+c[1]+'?',[c[0],...w],c[1]+' — це '+c[0]+'.'])}});
+    if(k%2===0){const wc=[];o.forEach(x=>{if(x[1]!==c[1]&&!wc.some(y=>y[1]===x[1]))wc.push(x)});const w=wc.slice(0,3);if(w.length===3)out.push(['<span class="qk">Вибери правильне</span>'+c[0]+' — це…',[c[1],...w.map(x=>x[1])],'<b>'+c[0]+'</b> — це '+c[1]+'.<div class="ow">Звідки інші варіанти:<ul>'+w.map(x=>'<li>'+x[1]+' — це «'+x[0]+'»</li>').join('')+'</ul></div>'])}
+    else{const wc=[];o.forEach(x=>{if(x[0]!==c[0]&&!wc.some(y=>y[0]===x[0]))wc.push(x)});const w=wc.slice(0,3);if(w.length===3)out.push(['<span class="qk">Впізнай</span>Що описує запис: '+c[1]+'?',[c[0],...w.map(x=>x[0])],c[1]+' — це <b>'+c[0]+'</b>.<div class="ow">А інші варіанти записуються так:<ul>'+w.map(x=>'<li>'+x[0]+': '+x[1]+'</li>').join('')+'</ul></div>'])}});
   for(let k=0;k+3<t.fc.length+(t.fc.length%4?4-t.fc.length%4:0)&&k<8;k+=4){let pr=t.fc.slice(k,k+4);if(pr.length<4)pr=pr.concat(sshuf(t.fc.filter(x=>!pr.includes(x)),r).slice(0,4-pr.length));if(pr.length===4)out.push(['<span class="qk">Встанови відповідність</span>Зістав поняття і формули (означення).','MATCH','Правильні пари: '+pr.map(p=>p[0]+' — '+p[1]).join('; ')+'.',pr])}
   if(t.fc.length>=3&&pool.length){const tr=sshuf(t.fc,r).slice(0,3);const wc=sshuf(t.fc.filter(x=>!tr.includes(x)).concat(pool),r)[0];const fake=[tr[0][0],wc[1]];
-    if(wc[1]!==tr[0][1])out.push(['<span class="qk">Знайди помилку</span>Яке твердження НЕПРАВИЛЬНЕ?',[fake[0]+': '+fake[1],tr[1][0]+': '+tr[1][1],tr[2][0]+': '+tr[2][1],...(t.fc.length>3?[(t.fc.find(x=>!tr.includes(x)&&x!==wc)||tr[1]).map(String).join(': ')]:[])].filter((v,i,a)=>a.indexOf(v)===i),'Помилка: «'+fake[0]+'» насправді — '+tr[0][1]+'.'])}
-  const F=(window.FIG&&FIG[t.id])||[];const sf=subj.flatMap(x=>(window.FIG&&FIG[x.id])||[]);
-  F.forEach(f=>{const w=sshuf(sf.filter(x=>x!==f),r).slice(0,3).map(x=>x.cap);if(w.length===3)out.push(['<span class="qk">Задача з малюнком</span>Що зображено на малюнку?<div class="lfig qfig">'+f.svg+'</div>',[f.cap,...w],'Це: '+f.cap+'. Малюнок є в конспекті цієї теми.'])});
+    if(wc[1]!==tr[0][1])out.push(['<span class="qk">Знайди помилку</span>Яке твердження НЕПРАВИЛЬНЕ?',[fake[0]+': '+fake[1],tr[1][0]+': '+tr[1][1],tr[2][0]+': '+tr[2][1],...(t.fc.length>3?[(t.fc.find(x=>!tr.includes(x)&&x!==wc)||tr[1]).map(String).join(': ')]:[])].filter((v,i,a)=>a.indexOf(v)===i),'Неправильне твердження: «'+fake[0]+': '+fake[1]+'».<div class="ow">Насправді <b>'+fake[0]+'</b> — це '+tr[0][1]+'.<br>А запис «'+wc[1]+'» стосується поняття «'+wc[0]+'». Решта тверджень правильні.</div>'])}
+  const F=(window.FIG&&FIG[t.id])||[];const RD=(LEC[t.id]||'').split('\n').filter(l=>l.trim().startsWith('[рис]')).map(l=>l.trim().slice(6));const sf=subj.flatMap(x=>(window.FIG&&FIG[x.id])||[]);
+  F.forEach((f,fi)=>{const w=sshuf(sf.filter(x=>x!==f),r).slice(0,3).map(x=>x.cap);if(w.length===3)out.push(['<span class="qk">Задача з малюнком</span>Що зображено на малюнку?<div class="lfig qfig">'+f.svg+'</div>',[f.cap,...w],'На малюнку — <b>'+f.cap+'</b> (тема «'+t.title+'»).'+(RD[fi]?'<div class="ow">Як впізнати: '+lv(RD[fi])+'</div>':'')])});
   t.gq=out})}
 genQs();
 const QQ=(t,i)=>typeof i==='string'?t.gq[+i.slice(1)]:t.qs[i];
 const qOf=it=>QQ(it.t,it.i);
 const allQ=t=>t.qs.map((_,i)=>i).concat(t.gq.map((_,i)=>'g'+i));
+
+const tok=x=>[...new Set((strip(String(x)).toLowerCase().match(/[a-zа-яіїєґ']{4,}/g)||[]).map(w=>w.slice(0,5)))];
+const SECS={};
+function secsOf(t){if(SECS[t.id])return SECS[t.id];const out=[];let cur=null;t.th.split('\n').forEach(l=>{if(l.trim().startsWith('# ')){cur={h:l,b:[]};out.push(cur)}else{if(!cur){cur={h:'',b:[]};out.push(cur)}cur.b.push(l)}});out.forEach(x=>{x.tk=tok(x.h+' '+x.b.join(' '))});return SECS[t.id]=out}
+function remind(t,q){const txt=[q[0],Array.isArray(q[1])?q[1][0]:'',isNum(q)?q[3]:q[2]].join(' ');const qt=tok(txt);if(!t.th)return'';
+  const sc=secsOf(t).map(x=>[x,qt.filter(w=>x.tk.includes(w)).length/Math.sqrt(x.tk.length+4)]).sort((a,b)=>b[1]-a[1]);const best=sc[0]&&sc[0][1]>0?sc[0][0]:secsOf(t)[0];if(!best)return'';
+  const cs=t.fc.map(c=>[c,qt.filter(w=>tok(c[0]+' '+c[1]).includes(w)).length]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2);
+  return`<div class="rem"><div class="rh">Згадай теорію</div><div class="th">${md((best.h?best.h+'\n':'')+best.b.join('\n'))}</div>${cs.length?`<div class="rc">${cs.map(([c])=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>`:''}</div>`}
+function diag(q,v){const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.').replace('−','-'));const a=q[1];if(!isFinite(x)||!a)return'';const k=x/a;
+  if(Math.abs(k+1)<0.03)return'Число правильне, але знак протилежний. Перевір напрям (знак) величини.';
+  const lg=Math.log10(Math.abs(k));if(Math.abs(lg-Math.round(lg))<0.01&&Math.round(lg))return`Твоя відповідь відрізняється в 10<sup>${Math.round(lg)}</sup> разів: схоже, помилка в переведенні одиниць або префіксів (мілі-, мікро-, кіло-) чи степені 10.`;
+  for(const [m,t] of [[2,'удвічі більша'],[.5,'удвічі менша'],[4,'в 4 рази більша'],[.25,'в 4 рази менша'],[3.1416,'в π разів більша'],[1/3.1416,'в π разів менша']])if(Math.abs(k/m-1)<0.03)return`Відповідь ${t} за правильну: можливо, пропущено чи зайвий множник (½, 2, квадрат або π).`;
+  return'Перевір формулу і підстановку чисел крок за кроком (див. розв’язок).'}
 
 /* ---------- checks (VNTU grading) ---------- */
 const ECTS=[[90,'A','відмінно'],[82,'B','добре'],[74,'C','добре'],[64,'D','задовільно'],[60,'E','задовільно'],[35,'FX','незадовільно'],[0,'F','незадовільно']];
@@ -4049,7 +4070,7 @@ function vQuiz(){
   }else{
     h+='<div class="opts">'+it.ord.map((o,j)=>{let c='';if(shown){c=o===0?'ok':o===it.pick?'bad':'dim'}else if(it.pick===o)c='sel';return`<button class="opt ${c}" data-a="opt" data-x="${o}"><span class="l">${L[j]}</span><span>${optLabel(q,o)}</span></button>`}).join('')+'</div>';
   }
-  if(shown){h+=`<div class="fb"><div class="h ${it.ok?'ok':'bad'}">${it.ok?'Правильно':'Неправильно'}${isNum(q)&&!it.ok?` · відповідь ${fmtNum(q[1])} ${q[2]}`:''}</div><div>${isNum(q)?q[3]:q[2]}</div></div>`}
+  if(shown){h+=`<div class="fb"><div class="h ${it.ok?'ok':'bad'}">${it.ok?'Правильно':'Неправильно'}${isNum(q)&&!it.ok?` · відповідь ${fmtNum(q[1])} ${q[2]}`:''}</div><div>${isNum(q)?'<span class="rs">Розв\u2019язок:</span> '+q[3]:q[2]}</div>${isNum(q)&&!it.ok&&it.val.trim()?`<div class="dg">${diag(q,it.val)}</div>`:''}</div>${it.ok?'':remind(it.t,q)}`}
   const last=Q.k===Q.items.length-1;
   if(learn){
     if(!shown)h+=isNum(q)||isMatch(q)?`<div class="stack"><button class="btn" data-a="numgo">Перевірити</button><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`:`<div class="stack"><button class="btn2" data-a="reveal">Не знаю, показати</button></div>`;
@@ -4070,7 +4091,7 @@ function vResult(){
   if(bad.length){h+='<h2>Розбір</h2>'+bad.map(it=>{const q=qOf(it);const num=isNum(q);
     const mt=isMatch(q);const yours=mt?(it.mv.some(v=>v!==null)?it.mv.map((v,j)=>(j+1)+'→'+(v===null?'—':q[3][v][1])).join('; '):'—'):num?(it.val.trim()?esc(it.val):'—'):(it.pick===null?'—':optLabel(q,it.pick));
     const right=mt?'див. пояснення':num?fmtNum(q[1])+' '+q[2]:q[1][0];
-    return`<div class="rv"><div class="qtag">${it.t.title}</div><div style="margin-top:4px">${q[0]}</div><div class="a"><span class="bad">Ваша: ${yours}</span> · <span class="ok">Правильно: ${right}</span></div><div class="mu sm" style="margin-top:6px">${num?q[3]:q[2]}</div></div>`}).join('')}
+    return`<div class="rv"><div class="qtag">${it.t.title}</div><div style="margin-top:4px">${q[0]}</div><div class="a"><span class="bad">Ваша: ${yours}</span> · <span class="ok">Правильно: ${right}</span></div><div class="rx">${num?'<span class="rs">Розв\u2019язок:</span> '+q[3]:q[2]}</div>${num&&it.val.trim()?`<div class="dg">${diag(q,it.val)}</div>`:''}<details class="rmd"><summary>Згадай теорію</summary>${remind(it.t,q)}</details></div>`}).join('')}
   return h+'</div>'}
 
 function vExam(){const es=UI.es;
