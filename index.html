@@ -251,6 +251,7 @@ nav button.on{color:var(--ink)}
 .rc{display:grid;gap:6px;margin-top:8px}.rc div{display:grid;gap:2px;font-size:14.5px;border-top:1px solid var(--ln);padding-top:8px}.rc b{font-weight:500}.rc span{color:#cfcfd4}
 .rx{margin-top:8px;font-size:15px}.rmd{margin-top:8px}.rmd summary{cursor:pointer;color:var(--mu);font-size:13.5px;min-height:32px;display:flex;align-items:center}.rmd .rem{margin-top:4px}
 .rmd .rh{display:none}
+.pool{margin:14px 0 6px}.pool b{font-size:24px;font-weight:400}.pool .bar{margin:8px 0}
 html.locked #app,html.locked nav{display:none!important}html:not(.locked) #gate{display:none}#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.gw{width:100%;max-width:380px}.gw h1{font-size:44px;margin:6px 0 8px}.gl{font-size:13px;color:var(--mu)}.gw .sbox{margin:22px 0 12px;text-align:center;letter-spacing:.18em;font-size:20px;text-transform:uppercase}.gw #gm{margin-top:12px;min-height:18px;text-align:center}</style>
 </head>
 <body>
@@ -3696,6 +3697,105 @@ F('m22','Найбільше і найменше значення в замкне
  [[1.5,0],[0,1.5],[1.5,1.5]].forEach(([x,y])=>s+=C(X(x),Y(y),4,'w'));s+=T(X(3),Y(0)+16,'3','c s')+T(X(0)-10,Y(3)+4,'3','c s')+T(186,60,'● вершини','s')+T(186,76,'○ критичні на межі','s');return s})()));
 })();
 
+window.GEN={};
+(function(){
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const f=(x,p)=>{if(!isFinite(x))return'—';const a=Math.abs(x);let s;if(a!==0&&(a>=1e5||a<1e-3)){const e=Math.floor(Math.log10(a));const m=+(x/10**e).toPrecision(p||3);s=String(m).replace('.',',')+'·10'+sup(e)}else s=String(+x.toPrecision(p||3)).replace('.',',');return s.replace('-','−')};
+const sup=e=>String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c==='-'?'⁻':c)).join('');
+const G=(id,fn)=>(window.GEN[id]=window.GEN[id]||[]).push(fn);
+const g=9.8,k=9e9,e0=8.85e-12,h=6.63e-34,c=3e8,R=8.31,NA=6.02e23,me=9.11e-31,qe=1.6e-19,sig=5.67e-8,bW=2.9e-3;
+const deg=x=>x*Math.PI/180;
+
+/* ===== physics ===== */
+G('p01',()=>{const v0=ri(0,10),a=ri(1,5),t=ri(2,8);const s=v0*t+a*t*t/2;return[`Тіло рухається рівноприскорено: v₀ = ${v0} м/с, a = ${a} м/с². Який шлях воно пройде за ${t} с?`,s,'м',`s = v₀t + at²/2 = ${v0}·${t} + ${a}·${t}²/2 = ${f(s)} м.`]});
+G('p01',()=>{const v0=ri(10,30),al=pk([30,45,60]);const L=v0*v0*Math.sin(deg(2*al))/g;return[`Тіло кинули під кутом ${al}° до горизонту зі швидкістю ${v0} м/с (g = 9,8 м/с²). Дальність польоту?`,L,'м',`L = v₀² sin2α / g = ${v0}²·sin${2*al}° / 9,8 = ${f(L)} м.`]});
+G('p01',()=>{const e=ri(2,6),t=ri(3,10);const N=e*t*t/2/(2*Math.PI);return[`Колесо починає обертатися з кутовим прискоренням ε = ${e} рад/с². Скільки обертів воно зробить за ${t} с?`,N,'об',`φ = εt²/2 = ${e}·${t}²/2 = ${e*t*t/2} рад; N = φ/2π = ${f(N)}.`]});
+G('p02',()=>{const m=ri(2,10),F=ri(20,60),mu=pk([0.1,0.2,0.25,0.3]);const a=(F-mu*m*g)/m;if(a<=0.2)return null;return[`Брусок масою ${m} кг тягнуть горизонтальною силою ${F} Н. Коефіцієнт тертя ${f(mu)} (g = 9,8). Прискорення бруска?`,a,'м/с²',`ma = F − μmg ⇒ a = (${F} − ${f(mu)}·${m}·9,8)/${m} = ${f(a)} м/с².`]});
+G('p02',()=>{const m=ri(2,10),R0=pk([0.1,0.2,0.3,0.5]),M=ri(1,10);const I=m*R0*R0/2,ep=M/I;return[`Суцільний диск масою ${m} кг і радіусом ${f(R0)} м обертається під дією моменту сили ${M} Н·м. Кутове прискорення?`,ep,'рад/с²',`I = mR²/2 = ${f(I)} кг·м²; ε = M/I = ${M}/${f(I)} = ${f(ep)} рад/с².`]});
+G('p02',()=>{const m=ri(1,5),v=ri(2,10),hh=ri(1,5);const E=m*v*v/2+m*g*hh;return[`Тіло масою ${m} кг рухається зі швидкістю ${v} м/с на висоті ${hh} м (g = 9,8). Повна механічна енергія?`,E,'Дж',`E = mv²/2 + mgh = ${m}·${v}²/2 + ${m}·9,8·${hh} = ${f(E)} Дж.`]});
+G('p03',()=>{const l=ri(4,10),a=ri(1,l-1),P=ri(10,50);const NB=P*a/l;return[`Балка довжиною ${l} м лежить на опорах A і B на кінцях. Вантаж ${P} кН на відстані ${a} м від A. Реакція опори B?`,NB,'кН',`Моменти відносно A: N_B·l = P·a ⇒ N_B = ${P}·${a}/${l} = ${f(NB)} кН.`]});
+G('p03',()=>{const F=ri(10,100),S=ri(2,20);const s=F*1e3/(S*1e-4)/1e6;return[`Стрижень перерізом ${S} см² розтягують силою ${F} кН. Механічне напруження?`,s,'МПа',`σ = F/S = ${F}·10³ / (${S}·10⁻⁴) = ${f(s)} МПа.`]});
+G('p04',()=>{const v1=ri(1,4),d1=ri(4,10)*10,d2=ri(1,3)*10;const v2=v1*(d1/d2)**2;return[`Вода тече трубою діаметром ${d1} мм зі швидкістю ${v1} м/с, яка звужується до ${d2} мм. Швидкість у вузькій частині?`,v2,'м/с',`S₁v₁ = S₂v₂ ⇒ v₂ = v₁(d₁/d₂)² = ${v1}·(${d1}/${d2})² = ${f(v2)} м/с.`]});
+G('p04',()=>{const hh=ri(2,30);const p=1000*g*hh/1000;return[`Гідростатичний тиск води на глибині ${hh} м (ρ = 1000 кг/м³, g = 9,8, без атмосферного)?`,p,'кПа',`p = ρgh = 1000·9,8·${hh} = ${f(p*1000)} Па = ${f(p)} кПа.`]});
+G('p04',()=>{const V=ri(2,50);const F=1000*g*V/1000;return[`Тіло об'ємом ${V} дм³ повністю занурене у воду. Сила Архімеда?`,F*1000/1000,'Н',`F = ρgV = 1000·9,8·${V}·10⁻³ = ${f(F)} Н.`]});
+G('p05',()=>{const q1=ri(1,9),q2=ri(1,9),r=ri(5,30);const F=k*q1*1e-6*q2*1e-6/(r/100)**2;return[`Два точкові заряди ${q1} мкКл і ${q2} мкКл у вакуумі на відстані ${r} см. Сила взаємодії?`,F,'Н',`F = kq₁q₂/r² = 9·10⁹·${q1}·10⁻⁶·${q2}·10⁻⁶ / ${f(r/100)}² = ${f(F)} Н.`]});
+G('p05',()=>{const q=ri(1,9),r=ri(10,50);const E=k*q*1e-9/(r/100)**2;return[`Напруженість поля точкового заряду ${q} нКл на відстані ${r} см (вакуум)?`,E,'В/м',`E = kq/r² = 9·10⁹·${q}·10⁻⁹ / ${f(r/100)}² = ${f(E)} В/м.`]});
+G('p05',()=>{const q=ri(1,9),U=ri(50,500);const A=q*U;return[`Заряд ${q} мкКл переміщують між точками з різницею потенціалів ${U} В. Робота поля?`,A/1000,'мДж',`A = qU = ${q}·10⁻⁶·${U} = ${f(A*1e-6)} Дж = ${f(A/1000)} мДж.`]});
+G('p06',()=>{const S=ri(50,400),d=pk([0.5,1,2,4]),ep=pk([1,2,4,7]);const C=e0*ep*S*1e-4/(d*1e-3)*1e12;return[`Плоский конденсатор: площа пластин ${S} см², відстань ${f(d)} мм, ε = ${ep}. Ємність?`,C,'пФ',`C = εε₀S/d = ${ep}·8,85·10⁻¹²·${S}·10⁻⁴ / (${f(d)}·10⁻³) = ${f(C)} пФ.`]});
+G('p06',()=>{const C1=ri(1,10),C2=ri(1,10),ser=Math.random()<.5;const C=ser?C1*C2/(C1+C2):C1+C2;return[`Конденсатори ${C1} мкФ і ${C2} мкФ з'єднали ${ser?'послідовно':'паралельно'}. Загальна ємність?`,C,'мкФ',ser?`1/C = 1/C₁ + 1/C₂ ⇒ C = C₁C₂/(C₁+C₂) = ${C1}·${C2}/${C1+C2} = ${f(C)} мкФ.`:`Паралельно: C = C₁ + C₂ = ${f(C)} мкФ.`]});
+G('p06',()=>{const C=ri(1,20),U=ri(10,200);const W=C*1e-6*U*U/2*1000;return[`Конденсатор ємністю ${C} мкФ заряджений до ${U} В. Енергія поля?`,W,'мДж',`W = CU²/2 = ${C}·10⁻⁶·${U}²/2 = ${f(W/1000)} Дж = ${f(W)} мДж.`]});
+G('p07',()=>{const E0=ri(1,9)*100,ep=pk([2,3,4,5,6,7]);const E=E0/ep;return[`Однорідне поле ${E0} В/м у вакуумі. Яка напруженість у діелектрику з ε = ${ep}, внесеному в це поле (поле перпендикулярне до поверхні)?`,E,'В/м',`E = E₀/ε = ${E0}/${ep} = ${f(E)} В/м.`]});
+G('p07',()=>{const C0=ri(10,90),ep=pk([2,3,4,6,7]);return[`Конденсатор ${C0} пФ заповнили діелектриком з ε = ${ep}. Нова ємність?`,C0*ep,'пФ',`C = εC₀ = ${ep}·${C0} = ${C0*ep} пФ.`]});
+G('p08',()=>{const E=ri(6,24),R0=ri(2,20),r=pk([0.5,1,2]);const I=E/(R0+r);return[`Джерело з ЕРС ${E} В і внутрішнім опором ${f(r)} Ом замкнули на резистор ${R0} Ом. Сила струму?`,I,'А',`I = ℰ/(R + r) = ${E}/(${R0} + ${f(r)}) = ${f(I)} А.`]});
+G('p08',()=>{const I=ri(1,5),R0=ri(5,50),t=ri(1,10);const Q=I*I*R0*t*60/1000;return[`Струм ${I} А проходить резистором ${R0} Ом протягом ${t} хв. Кількість теплоти?`,Q,'кДж',`Q = I²Rt = ${I}²·${R0}·${t*60} = ${f(Q*1000)} Дж = ${f(Q)} кДж.`]});
+G('p08',()=>{const R1=ri(2,30),R2=ri(2,30);const Rp=R1*R2/(R1+R2);return[`Резистори ${R1} Ом і ${R2} Ом з'єднані паралельно. Загальний опір?`,Rp,'Ом',`R = R₁R₂/(R₁ + R₂) = ${R1}·${R2}/${R1+R2} = ${f(Rp)} Ом.`]});
+G('p09',()=>{const A=ri(2,10),w=ri(2,20);return[`Коливання x = ${A}·cos(${w}t) см. Максимальна швидкість?`,A*w,'см/с',`v_max = Aω = ${A}·${w} = ${A*w} см/с.`]});
+G('p09',()=>{const A=ri(1,5),nu=ri(1,5);const a=A/100*(2*Math.PI*nu)**2;return[`Амплітуда гармонічних коливань ${A} см, частота ${nu} Гц. Максимальне прискорення?`,a,'м/с²',`a_max = Aω² = A(2πν)² = ${f(A/100)}·(2π·${nu})² = ${f(a)} м/с².`]});
+G('p10',()=>{const A0=ri(5,20),b=pk([0.05,0.1,0.2,0.5]),t=ri(2,10);const A=A0*Math.exp(-b*t);return[`Амплітуда загасаючих коливань спочатку ${A0} см, коефіцієнт загасання β = ${f(b)} с⁻¹. Амплітуда через ${t} с?`,A,'см',`A = A₀e^(−βt) = ${A0}·e^(−${f(b*t)}) = ${f(A)} см.`]});
+G('p10',()=>{const b=pk([0.1,0.2,0.5]),T=ri(1,4);return[`Коефіцієнт загасання β = ${f(b)} с⁻¹, період T = ${T} с. Логарифмічний декремент загасання?`,b*T,'',`λ = βT = ${f(b)}·${T} = ${f(b*T)}.`]});
+G('p11',()=>{const l=pk([0.5,1,1.5,2,2.5]);const T=2*Math.PI*Math.sqrt(l/g);return[`Період коливань математичного маятника довжиною ${f(l)} м (g = 9,8)?`,T,'с',`T = 2π√(l/g) = 2π√(${f(l)}/9,8) = ${f(T)} с.`]});
+G('p11',()=>{const L=ri(1,50),C=ri(1,20);const T=2*Math.PI*Math.sqrt(L*1e-3*C*1e-6)*1000;return[`Коливальний контур: L = ${L} мГн, C = ${C} мкФ. Період власних коливань?`,T,'мс',`T = 2π√(LC) = 2π√(${L}·10⁻³·${C}·10⁻⁶) = ${f(T)} мс.`]});
+G('p11',()=>{const m=pk([0.1,0.2,0.5,1]),kk=ri(10,200);const T=2*Math.PI*Math.sqrt(m/kk);return[`Пружинний маятник: m = ${f(m)} кг, k = ${kk} Н/м. Період?`,T,'с',`T = 2π√(m/k) = 2π√(${f(m)}/${kk}) = ${f(T)} с.`]});
+G('p12',()=>{const v=pk([340,1500,5000]),nu=ri(1,20)*100;return[`Хвиля поширюється зі швидкістю ${v} м/с, частота ${nu} Гц. Довжина хвилі?`,v/nu,'м',`λ = v/ν = ${v}/${nu} = ${f(v/nu)} м.`]});
+G('p12',()=>{const nu=ri(50,150);return[`Радіостанція працює на частоті ${nu} МГц. Довжина електромагнітної хвилі?`,c/(nu*1e6),'м',`λ = c/ν = 3·10⁸/(${nu}·10⁶) = ${f(c/nu/1e6)} м.`]});
+G('p13',()=>{const lam=ri(400,700),L=ri(1,3),d=pk([0.2,0.5,1]);const dx=lam*1e-9*L/(d*1e-3)*1000;return[`Дослід Юнга: λ = ${lam} нм, відстань між щілинами ${f(d)} мм, до екрана ${L} м. Ширина інтерференційної смуги?`,dx,'мм',`Δx = λL/d = ${lam}·10⁻⁹·${L}/(${f(d)}·10⁻³) = ${f(dx)} мм.`]});
+G('p14',()=>{const N=pk([100,200,300,500]),k1=ri(1,2),phi=pk([15,20,30]);const d=1e-3/N;const lam=d*Math.sin(deg(phi))/k1*1e9;return[`Гратка має ${N} штрихів на 1 мм. Максимум ${k1}-го порядку спостерігається під кутом ${phi}°. Довжина хвилі?`,lam,'нм',`d = 1/${N} мм = ${f(d*1e6)} мкм; λ = d·sinφ/k = ${f(d*1e9)}·sin${phi}°/${k1} = ${f(lam)} нм.`]});
+G('p14',()=>{const N=pk([200,300,400,500,600]),lam=ri(400,700);const km=Math.floor(1e6/N/lam);return[`Гратка ${N} штрихів/мм, λ = ${lam} нм. Найбільший порядок спектра?`,km,'',`d = 10⁶/${N} = ${f(1e6/N)} нм; k_max = ⌊d/λ⌋ = ⌊${f(1e6/N/lam)}⌋ = ${km}.`]});
+G('p15',()=>{const T=ri(10,60)*100;return[`Температура абсолютно чорного тіла ${T} К. На яку довжину хвилі припадає максимум випромінювання?`,bW/T*1e9,'нм',`λ_max = b/T = 2,9·10⁻³/${T} = ${f(bW/T*1e9)} нм.`]});
+G('p15',()=>{const lam=ri(200,400),A=pk([2,2.3,2.5,3,3.5]);const Ek=1240/lam-A;return Ek>0?[`Світло з λ = ${lam} нм падає на метал з роботою виходу ${f(A)} еВ. Максимальна кінетична енергія фотоелектронів?`,Ek,'еВ',`hν = 1240/λ(нм) = ${f(1240/lam)} еВ; E_k = hν − A = ${f(Ek)} еВ.`]:null});
+G('p15',()=>{const T=ri(5,20)*100;const Rr=sig*T**4/1000;return[`Енергетична світність АЧТ при T = ${T} К (σ = 5,67·10⁻⁸)?`,Rr,'кВт/м²',`R = σT⁴ = 5,67·10⁻⁸·${T}⁴ = ${f(Rr*1000)} Вт/м² = ${f(Rr)} кВт/м².`]});
+G('p16',()=>{const v=ri(1,9);const lam=h/(me*v*1e6)*1e9;return[`Довжина хвилі де Бройля електрона зі швидкістю ${v}·10⁶ м/с?`,lam,'нм',`λ = h/(mv) = 6,63·10⁻³⁴/(9,11·10⁻³¹·${v}·10⁶) = ${f(lam)} нм.`]});
+G('p16',()=>{const l=pk([0.5,1,2]),n=ri(1,3);const E=n*n*h*h/(8*me*(l*1e-9)**2)/qe;return[`Електрон у нескінченній ямі шириною ${f(l)} нм. Енергія рівня n = ${n}?`,E,'еВ',`Eₙ = n²h²/(8ml²) = ${n}²·(6,63·10⁻³⁴)²/(8·9,11·10⁻³¹·(${f(l)}·10⁻⁹)²) = ${f(E)} еВ.`]});
+G('p17',()=>{const nu=ri(1,5),T=ri(270,400),p=ri(1,3)*100;const V=nu*R*T/(p*1000)*1000;return[`${nu} моль ідеального газу при T = ${T} К і тиску ${p} кПа. Об'єм?`,V,'л',`V = νRT/p = ${nu}·8,31·${T}/(${p}·10³) = ${f(V/1000)} м³ = ${f(V)} л.`]});
+G('p17',()=>{const [nm,M]=pk([['азоту',0.028],['кисню',0.032],['гелію',0.004]]),T=ri(250,500);const v=Math.sqrt(3*R*T/M);return[`Середня квадратична швидкість молекул ${nm} при T = ${T} К?`,v,'м/с',`v_кв = √(3RT/M) = √(3·8,31·${T}/${M}) = ${f(v)} м/с.`]});
+G('p18',()=>{const T1=ri(400,900),T2=ri(270,350);const eta=(1-T2/T1)*100;return[`ККД ідеальної теплової машини Карно: T нагрівника ${T1} К, холодильника ${T2} К?`,eta,'%',`η = 1 − T₂/T₁ = 1 − ${T2}/${T1} = ${f(eta)} %.`]});
+G('p18',()=>{const p=ri(1,5)*100,dV=ri(1,10);return[`Газ ізобарно розширився на ${dV} л при тиску ${p} кПа. Робота газу?`,p*dV,'Дж',`A = pΔV = ${p}·10³·${dV}·10⁻³ = ${p*dV} Дж.`]});
+G('p18',()=>{const nu=ri(1,4),dT=ri(10,100),i=pk([3,5]);const U=i/2*nu*R*dT;return[`${nu} моль ${i===3?'одноатомного':'двоатомного'} ідеального газу нагріли на ${dT} К при сталому об'ємі. Зміна внутрішньої енергії?`,U,'Дж',`ΔU = (i/2)νRΔT, i = ${i}: ${i}/2·${nu}·8,31·${dT} = ${f(U)} Дж.`]});
+G('p19',()=>{const lam=pk([0.04,0.7,1.5,50]),d=ri(5,40),dT=ri(10,40);const q=lam*dT/(d/100);return[`Шар матеріалу товщиною ${d} см з теплопровідністю λ = ${f(lam)} Вт/(м·К), різниця температур ${dT} К. Густина теплового потоку?`,q,'Вт/м²',`q = λΔT/δ = ${f(lam)}·${dT}/${f(d/100)} = ${f(q)} Вт/м².`]});
+G('p20',()=>{const d1=ri(20,51),l1=0.7,d2=ri(5,15),l2=0.04,dT=ri(20,45);const Rt=d1/100/l1+d2/100/l2;const q=dT/Rt;return[`Стіна: цегла ${d1} см (λ = 0,7) і утеплювач ${d2} см (λ = 0,04). Різниця температур ${dT} К. Тепловий потік через 1 м²?`,q,'Вт/м²',`R = δ₁/λ₁ + δ₂/λ₂ = ${f(d1/100/l1)} + ${f(d2/100/l2)} = ${f(Rt)} м²·К/Вт; q = ΔT/R = ${f(q)} Вт/м².`]});
+G('p20',()=>{const a=ri(5,30),dT=ri(5,40),S=ri(1,10);return[`Коефіцієнт тепловіддачі α = ${a} Вт/(м²·К), різниця температур стінка–повітря ${dT} К, площа ${S} м². Тепловий потік (Ньютон–Ріхман)?`,a*dT*S,'Вт',`Q = αSΔT = ${a}·${S}·${dT} = ${a*dT*S} Вт.`]});
+G('p21',()=>{const [nm,n]=pk([['ОЦК',2],['ГЦК',4],['просту кубічну',1]]),N=ri(2,9)*1000;return[`Скільки атомів припадає на ${N} елементарних комірок, якщо гратка має ${nm} структуру?`,n*N,'',`На одну комірку ${nm.replace('просту кубічну','ПК')}: ${n} ат. ⇒ ${n}·${N} = ${n*N}.`]});
+G('p21',()=>{const nu=ri(1,5),dT=ri(10,50);return[`За законом Дюлонга–Пті, скільки теплоти потрібно, щоб нагріти ${nu} моль кристала на ${dT} К (C = 3R)?`,3*R*nu*dT,'Дж',`Q = 3RνΔT = 3·8,31·${nu}·${dT} = ${f(3*R*nu*dT)} Дж.`]});
+G('p22',()=>{const n=pk([1,2,3]),s=pk([1,-1]);const F=1/(Math.exp(s*n)+1);return[`Ймовірність заповнення рівня, що лежить на ${n}kT ${s>0?'вище':'нижче'} рівня Фермі?`,F,'',`f = 1/(e^((E−E_F)/kT) + 1) = 1/(e^(${s>0?'':'−'}${n}) + 1) = ${f(F)}.`]});
+G('p23',()=>{const a=ri(10,60),dT=ri(50,500);return[`Термопара з коефіцієнтом ${a} мкВ/К. Різниця температур спаїв ${dT} К. Термо-ЕРС?`,a*dT/1000,'мВ',`ℰ = αΔT = ${a}·10⁻⁶·${dT} = ${f(a*dT/1000)} мВ.`]});
+G('p24',()=>{const Is=ri(1,9),U=pk([0.1,0.15,0.2]);const I=Is*(Math.exp(U/0.026)-1)/1000;return[`Струм насичення діода ${Is} мкА. Струм при прямій напрузі ${f(U)} В (kT/e = 0,026 В)?`,I,'мА',`I = I_s(e^(eU/kT) − 1) = ${Is}·(e^(${f(U/0.026)}) − 1) мкА = ${f(I)} мА.`]});
+
+/* ===== math ===== */
+const M2=()=>[ri(-5,6),ri(-5,6),ri(-5,6),ri(-5,6)];
+const sm=x=>x<0?'('+x+')':String(x);
+G('m01',()=>{const A=M2(),B=M2(),i=ri(0,1),j=ri(0,1);const v=A[2*i]*B[j]+A[2*i+1]*B[2+j];return[`A = (${A[0]} ${A[1]}; ${A[2]} ${A[3]}), B = (${B[0]} ${B[1]}; ${B[2]} ${B[3]}). Знайди елемент c${'₁₂'[i]}${'₁₂'[j]} матриці C = AB.`,v,'',`c${'₁₂'[i]}${'₁₂'[j]} = (рядок ${i+1} A)·(стовпець ${j+1} B) = ${A[2*i]}·${sm(B[j])} + ${A[2*i+1]}·${sm(B[2+j])} = ${v}.`]});
+G('m02',()=>{const a=Array.from({length:9},()=>ri(-4,5));const d=a[0]*(a[4]*a[8]-a[5]*a[7])-a[1]*(a[3]*a[8]-a[5]*a[6])+a[2]*(a[3]*a[7]-a[4]*a[6]);return[`Обчисли визначник |${a[0]} ${a[1]} ${a[2]}; ${a[3]} ${a[4]} ${a[5]}; ${a[6]} ${a[7]} ${a[8]}|.`,d,'',`Розклад за 1-м рядком: ${a[0]}·(${a[4]}·${sm(a[8])} − ${a[5]}·${sm(a[7])}) − ${a[1]}·(${a[3]}·${sm(a[8])} − ${a[5]}·${sm(a[6])}) + ${a[2]}·(${a[3]}·${sm(a[7])} − ${a[4]}·${sm(a[6])}) = ${d}.`]});
+G('m02',()=>{const a=M2();const d=a[0]*a[3]-a[1]*a[2];return[`Обчисли визначник |${a[0]} ${a[1]}; ${a[2]} ${a[3]}|.`,d,'',`Δ = a₁₁a₂₂ − a₁₂a₂₁ = ${a[0]}·${sm(a[3])} − ${a[1]}·${sm(a[2])} = ${d}.`]});
+G('m03',()=>{let a;do{a=M2()}while(a[0]*a[3]-a[1]*a[2]===0);const d=a[0]*a[3]-a[1]*a[2];const inv=[a[3]/d,-a[1]/d,-a[2]/d,a[0]/d];const k=ri(0,3);const nm=['₁₁','₁₂','₂₁','₂₂'][k];return[`A = (${a[0]} ${a[1]}; ${a[2]} ${a[3]}). Знайди елемент (A⁻¹)${nm}. Можна дробом.`,inv[k],'',`det A = ${d}; A⁻¹ = (1/${d})·(${a[3]} ${-a[1]}; ${-a[2]} ${a[0]}) ⇒ (A⁻¹)${nm} = ${[a[3],-a[1],-a[2],a[0]][k]}/${d} = ${f(inv[k])}.`]});
+G('m04',()=>{let a;do{a=M2()}while(a[0]*a[3]-a[1]*a[2]===0);const x=ri(-4,4),y=ri(-4,4);const b1=a[0]*x+a[1]*y,b2=a[2]*x+a[3]*y;const D=a[0]*a[3]-a[1]*a[2],Dx=b1*a[3]-a[1]*b2;const w=Math.random()<.5;return[`Розв'яжи систему методом Крамера: ${a[0]}x + ${sm(a[1])}y = ${b1}, ${a[2]}x + ${sm(a[3])}y = ${b2}. Знайди ${w?'x':'y'}.`,w?x:y,'',`Δ = ${D}, Δx = ${Dx}, Δy = ${a[0]*b2-b1*a[2]}. x = Δx/Δ = ${x}, y = Δy/Δ = ${y}.`]});
+G('m05',()=>{const r1=[ri(1,4),ri(-3,3),ri(-3,3)],r2=[ri(-3,3),ri(1,4),ri(-3,3)],dep=Math.random()<.5,p=ri(-2,2)||1,q=ri(-2,2);const r3=dep?r1.map((v,i)=>p*v+q*r2[i]):[ri(-3,3),ri(-3,3),ri(2,5)];const d=r1[0]*(r2[1]*r3[2]-r2[2]*r3[1])-r1[1]*(r2[0]*r3[2]-r2[2]*r3[0])+r1[2]*(r2[0]*r3[1]-r2[1]*r3[0]);const cr=[r1[1]*r2[2]-r1[2]*r2[1],r1[2]*r2[0]-r1[0]*r2[2],r1[0]*r2[1]-r1[1]*r2[0]];if(d===0&&cr.every(v=>v===0))return null;const rk=d!==0?3:2;return[`Знайди ранг матриці (${r1.join(' ')}; ${r2.join(' ')}; ${r3.join(' ')}).`,rk,'',d!==0?`det = ${d} ≠ 0 ⇒ ранг 3.`:`det = 0, тобто рядки лінійно залежні${dep?' (3-й рядок = '+p+'·1-й + '+sm(q)+'·2-й)':''}; але мінор 2-го порядку з перших двох рядків ≠ 0 ⇒ ранг 2.`]});
+G('m06',()=>{const A=[ri(-5,5),ri(-5,5),ri(-5,5)],B=[ri(-5,5),ri(-5,5),ri(-5,5)];const d=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]);return[`A(${A.join('; ')}), B(${B.join('; ')}). Довжина вектора AB?`,d,'',`AB = (${B[0]-A[0]}; ${B[1]-A[1]}; ${B[2]-A[2]}), |AB| = √(${(B[0]-A[0])**2} + ${(B[1]-A[1])**2} + ${(B[2]-A[2])**2}) = ${f(d)}.`]});
+G('m07',()=>{const a=[ri(-4,4),ri(-4,4),ri(-4,4)],b=[ri(-4,4),ri(-4,4),ri(-4,4)];const v=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];return[`a = (${a.join('; ')}), b = (${b.join('; ')}). Скалярний добуток a·b?`,v,'',`a·b = x₁x₂ + y₁y₂ + z₁z₂ = ${a[0]}·${sm(b[0])} + ${a[1]}·${sm(b[1])} + ${a[2]}·${sm(b[2])} = ${v}.`]});
+G('m07',()=>{const a=[ri(-3,3),ri(-3,3),ri(-3,3)],b=[ri(-3,3),ri(-3,3),ri(-3,3)];const cr=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const S=Math.hypot(...cr)/2;return S>0?[`Знайди площу трикутника, побудованого на векторах a = (${a.join('; ')}) і b = (${b.join('; ')}).`,S,'',`a × b = (${cr.join('; ')}), S = ½|a × b| = ½·${f(Math.hypot(...cr))} = ${f(S)}.`]:null});
+G('m08',()=>{const A=ri(-5,5)||3,B=ri(-5,5)||4,C=ri(-10,10),x=ri(-5,5),y=ri(-5,5);const d=Math.abs(A*x+B*y+C)/Math.hypot(A,B);return[`Відстань від точки M(${x}; ${y}) до прямої ${A}x + ${sm(B)}y + ${sm(C)} = 0?`,d,'',`d = |Ax₀ + By₀ + C|/√(A² + B²) = |${A*x+B*y+C}|/√${A*A+B*B} = ${f(d)}.`]});
+G('m09',()=>{const n=[ri(-4,4)||1,ri(-4,4),ri(-4,4)||2],D=ri(-10,10),M=[ri(-4,4),ri(-4,4),ri(-4,4)];const v=n[0]*M[0]+n[1]*M[1]+n[2]*M[2]+D;const d=Math.abs(v)/Math.hypot(...n);return[`Відстань від точки M(${M.join('; ')}) до площини ${n[0]}x + ${sm(n[1])}y + ${sm(n[2])}z + ${sm(D)} = 0?`,d,'',`d = |${v}|/√${n[0]**2+n[1]**2+n[2]**2} = ${f(d)}.`]});
+G('m10',()=>{const [a,b]=pk([[5,3],[5,4],[10,6],[13,5],[10,8],[17,8]]),w=Math.random()<.5;const c=Math.sqrt(a*a-b*b);return[`Еліпс x²/${a*a} + y²/${b*b} = 1. Знайди ${w?'відстань від центра до фокуса c':'ексцентриситет ε'}.`,w?c:c/a,'',`c = √(a² − b²) = √(${a*a} − ${b*b}) = ${f(c)}${w?'':`; ε = c/a = ${f(c/a)}`}.`]});
+G('m11',()=>{const rho=ri(2,10),phi=pk([30,45,60,120,150]),w=Math.random()<.5;const v=w?rho*Math.cos(deg(phi)):rho*Math.sin(deg(phi));return[`Точка має полярні координати ρ = ${rho}, φ = ${phi}°. Знайди її декартову координату ${w?'x':'y'}.`,v,'',`${w?'x = ρ cos φ':'y = ρ sin φ'} = ${rho}·${w?'cos':'sin'} ${phi}° = ${f(v)}.`]});
+G('m12',()=>{const a=ri(1,9),b=ri(1,9),c=ri(-5,5),d=ri(-5,5);return[`lim (n→∞) (${a}n² + ${sm(c)}n + 1)/(${b}n² + ${sm(d)})?`,a/b,'',`Ділимо на n²: (${a} + ${sm(c)}/n + 1/n²)/(${b} + ${sm(d)}/n²) → ${a}/${b} = ${f(a/b)}.`]});
+G('m13',()=>{const a=ri(1,4),b=ri(-3,3),x=ri(-3,3);const g1=a*x+b;return[`f(u) = u² + 1, g(x) = ${a}x + ${sm(b)}. Знайди f(g(${x})).`,g1*g1+1,'',`g(${x}) = ${g1}; f(${g1}) = ${g1}² + 1 = ${g1*g1+1}.`]});
+G('m14',()=>{const a=ri(2,9),b=ri(2,9);return[`lim (x→0) sin(${a}x)/(${b}x)?`,a/b,'',`sin ${a}x ~ ${a}x ⇒ ${a}x/(${b}x) = ${a}/${b} = ${f(a/b)}.`]});
+G('m15',()=>{const a=ri(2,9),b=ri(2,9);return[`lim (x→0) ln(1 + ${a}x)/(e^(${b}x) − 1)?`,a/b,'',`ln(1 + ${a}x) ~ ${a}x, e^(${b}x) − 1 ~ ${b}x ⇒ ${a}/${b} = ${f(a/b)}.`]});
+G('m15',()=>{const a=ri(2,6),b=ri(1,4);return[`lim (x→0) (1 − cos ${a}x)/(${b}x²)?`,a*a/2/b,'',`1 − cos ${a}x ~ (${a}x)²/2 = ${a*a}x²/2 ⇒ ${a*a}/(2·${b}) = ${f(a*a/2/b)}.`]});
+G('m16',()=>{const a=ri(1,4),b=ri(-5,5),c=ri(-5,5),x=ri(-3,3);const d=3*a*x*x+2*b*x+c;return[`y = ${a}x³ + ${sm(b)}x² + ${sm(c)}x + 1. Знайди y′(${x}).`,d,'',`y′ = ${3*a}x² + ${2*b}x + ${c}; y′(${x}) = ${3*a}·${x*x} + ${2*b}·${sm(x)} + ${c} = ${d}.`]});
+G('m16',()=>{const a=ri(2,6),x0=ri(-2,2);const k=2*a*x0;return[`Кутовий коефіцієнт дотичної до y = ${a}x² у точці x₀ = ${x0}?`,k,'',`k = y′(x₀) = 2·${a}·${sm(x0)} = ${k}.`]});
+G('m17',()=>{const a=ri(1,4),b=ri(-4,4),x=ri(-3,3);return[`y = ${a}x⁴ + ${sm(b)}x³. Знайди y″(${x}).`,12*a*x*x+6*b*x,'',`y′ = ${4*a}x³ + ${3*b}x², y″ = ${12*a}x² + ${6*b}x = ${12*a*x*x+6*b*x}.`]});
+G('m17',()=>{const a=ri(2,6),b=ri(1,5);return[`lim (x→0) (e^(${a}x) − 1)/sin(${b}x) за правилом Лопіталя?`,a/b,'',`(${a}e^(${a}x))/(${b}cos ${b}x) при x = 0: ${a}/${b} = ${f(a/b)}.`]});
+G('m18',()=>{const a=ri(0,4),b=a+ri(2,6);return[`Для f(x) = x² на [${a}; ${b}] знайди точку c з теореми Лагранжа.`,(a+b)/2,'',`f′(c) = (f(b) − f(a))/(b − a) ⇒ 2c = (${b*b} − ${a*a})/${b-a} = ${a+b} ⇒ c = ${f((a+b)/2)}.`]});
+G('m19',()=>{const a=ri(1,5),b=ri(-12,12),c=ri(-5,5);const x=-b/(2*a);return[`Знайди точку мінімуму функції y = ${a}x² + ${sm(b)}x + ${sm(c)}.`,x,'',`y′ = ${2*a}x + ${b} = 0 ⇒ x = ${f(x)}; y″ = ${2*a} > 0 — мінімум.`]});
+G('m19',()=>{const a=ri(1,4);return[`Знайди значення максимуму y = x³ − ${3*a*a}x.`,2*a**3,'',`y′ = 3x² − ${3*a*a} = 0 ⇒ x = ±${a}; y″(−${a}) < 0 — максимум, y(−${a}) = −${a**3} + ${3*a**3} = ${2*a**3}.`]});
+G('m20',()=>{const a=ri(1,4),b=ri(-3,3),x=ri(-3,3),y=ri(-3,3);return[`z = ${a}x² + ${sm(b)}xy + y³. Обчисли z(${x}; ${y}).`,a*x*x+b*x*y+y**3,'',`z = ${a}·${x*x} + ${sm(b)}·${x}·${sm(y)} + ${sm(y)}³ = ${a*x*x+b*x*y+y**3}.`]});
+G('m21',()=>{const a=ri(1,4),b=ri(-3,3),x=ri(-3,3),y=ri(-3,3),w=Math.random()<.5;const v=w?2*a*x*y+b:a*x*x+3*y*y;return[`z = ${a}x²y + ${sm(b)}x + y³. Знайди ∂z/∂${w?'x':'y'} у точці (${x}; ${y}).`,v,'',w?`∂z/∂x = ${2*a}xy + ${b} = ${v}.`:`∂z/∂y = ${a}x² + 3y² = ${v}.`]});
+G('m21',()=>{const x=ri(-3,3),y=ri(-3,3);const g1=2*x,g2=2*y;return(g1||g2)?[`u = x² + y². Модуль градієнта в точці (${x}; ${y})?`,Math.hypot(g1,g2),'',`grad u = (2x; 2y) = (${g1}; ${g2}), |grad u| = ${f(Math.hypot(g1,g2))}.`]:null});
+G('m22',()=>{const a=ri(-6,6),b=ri(-6,6),c=ri(-5,5);const x=-a/2,y=-b/2;const z=x*x+y*y+a*x+b*y+c;return[`z = x² + y² + ${sm(a)}x + ${sm(b)}y + ${sm(c)}. Знайди мінімальне значення z.`,z,'',`z′ₓ = 2x + ${a} = 0, z′ᵧ = 2y + ${b} = 0 ⇒ (${f(x)}; ${f(y)}); Δ = 4 > 0, A = 2 > 0 — мінімум, z = ${f(z)}.`]});
+G('m22',()=>{const s=ri(2,10);return[`Знайди максимум z = xy за умови x + y = ${s}.`,s*s/4,'',`Лагранж: y + λ = 0, x + λ = 0 ⇒ x = y = ${f(s/2)}; z = ${f(s*s/4)}.`]});
+})();
+
 
 </script>
 <script>
@@ -3718,7 +3818,7 @@ const fmtNum=x=>String(Math.round(x*10000)/10000).replace('.',',');
 const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
 
 /* ---------- state ---------- */
-const blank=()=>({v:1,t:0,q:{},c:{},b:{},ex:[],d:{},r:{},ach:{},goal:40,last:null,lc:{},lw:{},ck:{}});
+const blank=()=>({v:1,t:0,q:{},c:{},b:{},ex:[],d:{},r:{},ach:{},goal:40,last:null,lc:{},lw:{},ck:{},cu:{},cr:{}});
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)return Object.assign(blank(),x)}catch(e){}return blank()}
 let S=load();
 let db=null,uid=null,writing=false,pending=false,sync='local',saveT=null;
@@ -3830,7 +3930,7 @@ function genQs(){TP.forEach((t,ti)=>{const r=rng(ti*7919+17);const out=[];
   t.gq=out})}
 genQs();
 const QQ=(t,i)=>typeof i==='string'?t.gq[+i.slice(1)]:t.qs[i];
-const qOf=it=>QQ(it.t,it.i);
+const qOf=it=>it.q||QQ(it.t,it.i);
 const allQ=t=>t.qs.map((_,i)=>i).concat(t.gq.map((_,i)=>'g'+i));
 
 const tok=x=>[...new Set((strip(String(x)).toLowerCase().match(/[a-zа-яіїєґ']{4,}/g)||[]).map(w=>w.slice(0,5)))];
@@ -3849,22 +3949,30 @@ function diag(q,v){const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.
 /* ---------- checks (VNTU grading) ---------- */
 const ECTS=[[90,'A','відмінно'],[82,'B','добре'],[74,'C','добре'],[64,'D','задовільно'],[60,'E','задовільно'],[35,'FX','незадовільно'],[0,'F','незадовільно']];
 const gradeOf=p=>{const g=ECTS.find(x=>p>=x[0]);return{l:g[1],nat:g[2],zal:p>=60?'зараховано':'не зараховано',pass:p>=60}};
-const seenT=([t,i])=>{const r=S.q[qid(t,i)];return r?r[3]:0};
-const fresh=a=>shuffle(a).map(x=>[x,seenT(x)+Math.random()*36e5*6]).sort((p,q)=>p[1]-q[1]).map(x=>x[0]);
-function pickQs(ts,nM,nN){const mods=[...new Set(ts.map(t=>t.mod))];const pool=(num)=>mods.map(m=>fresh(ts.filter(t=>t.mod===m).flatMap(t=>allQ(t).map(i=>[t,i])).filter(([t2,i2])=>isNum(QQ(t2,i2))===num)));
+const seenT=([t,i])=>{const r=S.q[qid(t,i)];return Math.max(r?r[3]:0,S.cu[qid(t,i)]||0)};
+const isSeen=x=>seenT(x)>(S.cr[x[0].subj]||0);
+const unseen=ts=>ts.flatMap(t=>allQ(t).map(i=>[t,i])).filter(x=>!isSeen(x));
+function variants(ts,n){const out=[];const g=ts.filter(t=>window.GEN&&GEN[t.id]);if(!g.length)return out;let k=0,tries=0;const sh=shuffle(g);
+  while(out.length<n&&tries<n*20){tries++;const t=sh[k++%sh.length];const fn=GEN[t.id][Math.floor(Math.random()*GEN[t.id].length)];let q=null;try{q=fn()}catch(e){}if(q&&!out.some(o=>o[2][0]===q[0]))out.push([t,'v',['<span class="qk">Задача · нові числа</span>'+q[0],q[1],q[2],q[3]]])}return out}
+function pickQs(ts,nM,nN){const mods=[...new Set(ts.map(t=>t.mod))];const un=unseen(ts);
+  const pool=(num)=>mods.map(m=>shuffle(un.filter(([t,i])=>t.mod===m&&isNum(QQ(t,i))===num)));
   const take=(pl,n)=>{const out=[];let k=0;while(out.length<n&&pl.some(p=>p.length)){const p=pl[k%pl.length];if(p.length)out.push(p.shift());k++}return out};
-  const a=take(pool(false),nM),b=take(pool(true),nN);const rest=fresh(ts.flatMap(t=>allQ(t).map(i=>[t,i]))).filter(x=>!a.concat(b).some(y=>y[0]===x[0]&&y[1]===x[1]));
-  return shuffle(a).concat(shuffle(b)).concat(rest.slice(0,Math.max(0,nM+nN-a.length-b.length)))}
+  const a=take(pool(false),nM);const nv=Math.ceil(nN*0.6);const b=take(pool(true),nN-Math.min(nv,nN));const v=variants(ts,nN-b.length);
+  const rest=shuffle(un.filter(x=>!a.concat(b).some(y=>y[0]===x[0]&&y[1]===x[1])));const extra=rest.slice(0,Math.max(0,nM-a.length));
+  return shuffle(a.concat(extra)).concat(shuffle(b.concat(v)))}
+function poolInfo(ts){const un=unseen(ts);return{un:un.length,all:ts.reduce((a,t)=>a+allQ(t).length,0),gen:ts.some(t=>window.GEN&&GEN[t.id])}}
 const CK={b:{n:'Екзаменаційний білет',m:15,k:10,min:45},mod:{n:'Модульна контрольна',m:10,k:5,min:20},t:{n:'Контрольна по темі',m:6,k:4,min:12}};
 const wr=t=>!!S.lw[t.id];
 function startCheck(kind,s,x){const ts=(kind==='b'?TP.filter(t=>t.subj===s):kind==='mod'?TP.filter(t=>t.subj===s&&t.mod===x):[BY[x]]).filter(wr);const c=CK[kind];if(!ts.length)return;
   const key=kind==='b'?'b:'+s:kind==='mod'?'m:'+s+':'+x:'t:'+x;
-  startQuiz(pickQs(ts,c.m,c.k),'exam',c.n+' · '+(kind==='t'?BY[x].title:kind==='mod'?x:SUBJ[s].full),c.min*60);Q.subj=s;Q.ck=key}
+  let items=pickQs(ts,c.m,c.k);const real=items.filter(x=>x[1]!=='v').length;if(real<Math.min(5,c.m)&&ts.some(t=>window.GEN&&GEN[t.id]))items=shuffle(items.concat(variants(ts,c.m+c.k-items.length)));else if(real<Math.min(5,c.m)){UI.ckmsg=key;UI.cks=s;if(nav.v!=='chk')go('chk');else render();return}
+  startQuiz(items,'exam',c.n+' · '+(kind==='t'?BY[x].title:kind==='mod'?x:SUBJ[s].full),c.min*60);Q.subj=s;Q.ck=key}
 function ckBadge(key){const r=S.ck[key];if(!r)return'—';const g=gradeOf(r.best);return`${r.best} · ${g.l}`}
 function vChk(){const s=UI.cks||'f';const all=TP.filter(t=>t.subj===s);const ts=all.filter(wr);const mods=[...new Set(all.map(t=>t.mod))];const bk='b:'+s,br=S.ck[bk];
   let h=`<div class="fade">${topbar('Перевірка знань')}<h1>Перевірка знань</h1><p class="mu">Контрольні лише з тем, які ти переписав у зошит. Без підказок і з таймером. Оцінка — за шкалою ВНТУ: 100 балів, ECTS і національна. Розбір помилок з поясненнями — після здачі.</p>
   <div class="seg">${['f','m'].map(k=>`<button class="${s===k?'on':''}" data-a="cks" data-x="${k}">${SUBJ[k].full}</button>`).join('')}</div>
   <div class="mu sm">Переписано тем: <b style="color:var(--ink)">${ts.length} з ${all.length}</b>${ts.length<all.length?' · решта з\'явиться тут, щойно позначиш лекцію «Переписано в зошит»':''}</div>
+  ${ts.length?(()=>{const pi=poolInfo(ts);return`<div class="pool"><div><b>${pi.un}</b> <span class="mu">з ${pi.all} питань ще не траплялись</span></div><div class="bar"><i style="width:${pi.un/Math.max(1,pi.all)*100}%"></i></div><div class="mu sm">Питання, які вже були в контрольних або тренуваннях, більше не повторюються.${pi.gen?' Задачі з новими числами генеруються щоразу заново, тож коли звичайні питання закінчаться, контрольні складатимуться з них.':''}</div>${UI.ckmsg?`<div class="fb" style="margin-top:12px"><div class="h">Нові питання вичерпано</div><div class="mu">З обраних тем не залишилось питань, яких ти ще не бачив. Перепиши нові теми або почни нове коло: тоді старі питання знову стануть доступні.</div></div>`:''}${pi.un<25?`<button class="btn2" data-a="ckreset" style="margin-top:12px">Почати нове коло (${SUBJ[s].full.toLowerCase()})</button>`:''}</div>`})():''}
   ${!ts.length?`<div class="fb" style="margin-top:14px"><div class="h">Ще немає переписаних тем</div><div class="mu">Перепиши лекцію в зошит і натисни «Переписано в зошит» в кінці конспекту. Тоді з цієї теми з'являться контрольні.</div></div><div class="stack"><button class="btn" data-a="lecs">До конспектів</button></div>`:`
   <button class="cd ckb" style="width:100%;text-align:left" data-a="ckgo" data-x="b">
    <div><div class="nm">Екзаменаційний білет</div><div class="mu sm">${ts.length===all.length?'25 питань з усіх модулів: 15 теоретичних і 10 задач':'до 25 питань з '+pl(ts.length,'переписаної теми','переписаних тем','переписаних тем')} · 45 хв</div></div>
@@ -4034,7 +4142,7 @@ function vTopic(id){
 let Q=null,timerI=null;
 function startQuiz(items,mode,title,limit){
   if(!items.length)return;
-  Q={items:items.map(([t,i])=>({t,i,ord:isNum(QQ(t,i))?null:isMatch(QQ(t,i))?shuffle(range(4)):shuffle(range(QQ(t,i)[1].length)),mv:[null,null,null,null],pick:null,val:'',ok:null,done:false})),k:0,mode,title,start:Date.now(),limit:limit||0};
+  Q={items:items.map(([t,i,qo])=>{const qq=qo||QQ(t,i);return{t,i,q:qo,ord:isNum(qq)?null:isMatch(qq)?shuffle(range(4)):shuffle(range(qq[1].length)),mv:[null,null,null,null],pick:null,val:'',ok:null,done:false}}),k:0,mode,title,start:Date.now(),limit:limit||0};
   go('quiz');startTimer()}
 function startTimer(){clearInterval(timerI);if(!Q||!Q.limit)return;timerI=setInterval(()=>{if(!Q){clearInterval(timerI);return}const el=document.getElementById('tmr');const left=Q.limit-(Date.now()-Q.start)/1000;if(left<=0){clearInterval(timerI);finish();return}if(el){el.textContent=fmtT(left);el.classList.toggle('low',left<60)}},1000)}
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
@@ -4049,7 +4157,7 @@ function nextQ(){if(Q.mode==='exam'){const it=Q.items[Q.k];if(isMatch(qOf(it))&&
   if(Q.k<Q.items.length-1){Q.k++;render();window.scrollTo(0,0)}else finish()}
 function finish(){clearInterval(timerI);if(!Q)return;Q.end=Date.now();Q.items.forEach(it=>{const q=qOf(it);if(Q.mode==='exam'&&isNum(q)&&it.val.trim()){const r=checkNum(q,it.val);it.ok=r===null?false:r}});
   if(Q.mode==='exam'){Q.items.forEach(it=>{const q=qOf(it);if(isMatch(q)&&it.mv.some(v=>v!==null))it.ok=it.mv.every((v,j)=>v===j);const ans=isMatch(q)?it.mv.some(v=>v!==null):isNum(q)?it.val.trim()!=='':it.pick!==null;if(ans){it.done=true;record(it.t,it.i,!!it.ok)}});
-    if(Q.ck){const p=Math.round(Q.items.filter(it=>it.ok).length/Q.items.length*100);const r=S.ck[Q.ck]||{best:0,last:0,n:0};r.last=p;r.best=Math.max(r.best,p);r.n++;r.ts=Date.now();S.ck[Q.ck]=r;Q.pts=p}else{S.ex.push({s:Q.subj,n:Q.items.length,ok:Q.items.filter(it=>it.ok).length,sec:Math.round((Q.end-Q.start)/1000),ts:Date.now()});if(S.ex.length>30)S.ex.shift()}save()}
+    if(Q.ck){const now=Date.now();Q.items.forEach(it=>{if(it.i!=='v')S.cu[qid(it.t,it.i)]=now});const p=Math.round(Q.items.filter(it=>it.ok).length/Q.items.length*100);const r=S.ck[Q.ck]||{best:0,last:0,n:0};r.last=p;r.best=Math.max(r.best,p);r.n++;r.ts=Date.now();S.ck[Q.ck]=r;Q.pts=p}else{S.ex.push({s:Q.subj,n:Q.items.length,ok:Q.items.filter(it=>it.ok).length,sec:Math.round((Q.end-Q.start)/1000),ts:Date.now()});if(S.ex.length>30)S.ex.shift()}save()}
   nav={v:'result',p:{}};render();window.scrollTo(0,0)}
 
 function optLabel(q,o){return q[1][o]}
@@ -4164,8 +4272,9 @@ document.addEventListener('click',e=>{
   if(a==='topic'){if(!S.r[x])UI.tab[x]='th';else if(!UI.tab[x])UI.tab[x]='qs';go('topic',{id:x});save();return}
   if(a==='hit'){if(b.dataset.y==='lec'){go('lec',{id:x});return}UI.tab[x]=b.dataset.y;go('topic',{id:x});return}
   if(a==='lec'){go('lec',{id:x});return}
-  if(a==='cks'){UI.cks=x;render();return}
-  if(a==='ckgo'){const s=UI.cks||'f';if(x==='b')startCheck('b',s);else if(x==='mod')startCheck('mod',s,b.dataset.y);else{startCheck('t',BY[x].subj,x)}return}
+  if(a==='cks'){UI.cks=x;UI.ckmsg=null;render();return}
+  if(a==='ckreset'){S.cr[UI.cks||'f']=Date.now();UI.ckmsg=null;save();render();return}
+  if(a==='ckgo'){const s=UI.cks||'f';UI.ckmsg=null;if(x==='b')startCheck('b',s);else if(x==='mod')startCheck('mod',s,b.dataset.y);else{startCheck('t',BY[x].subj,x)}return}
   if(a==='lecs'){hist.length=0;UI.stab='lec';go('subj',{s:lwN('f')<24?'f':'m'},false);return}
   if(a==='lfs'){UI.lfs=!UI.lfs;const y=scrollY;render();scrollTo(0,y);return}
   if(a==='lcp'){const id=nav.p.id,n=lecBlocks(id).length,i=+x;const done=S.lw[id]?n:Math.min(S.lc[id]||0,n);
@@ -4192,7 +4301,7 @@ document.addEventListener('click',e=>{
   if(a==='prev'){const i=document.getElementById('numi');if(i)Q.items[Q.k].val=i.value;if(Q.k){Q.k--;render()}return}
   if(a==='star'){const it=Q.items[Q.k];const id=qid(it.t,it.i);if(S.b[id])delete S.b[id];else S.b[id]=1;save();render();return}
   if(a==='qexit'){clearInterval(timerI);const answered=Q.items.some(it=>it.done||it.pick!==null||it.val);if(Q.mode==='exam'&&answered){finish();return}if(Q.mode==='learn'&&Q.items.some(it=>it.done)){Q.end=Date.now();Q.items=Q.items.filter(it=>it.done);nav={v:'result',p:{}};render();return}Q=null;back();return}
-  if(a==='redo'){const bad=Q.items.filter(it=>!it.ok).map(it=>[it.t,it.i]);startQuiz(shuffle(bad),'learn','Повтор помилок');return}
+  if(a==='redo'){const bad=Q.items.filter(it=>!it.ok).map(it=>[it.t,it.i,it.q]);startQuiz(shuffle(bad),'learn','Повтор помилок');return}
   if(a==='reset'){confirmReset();return}
   if(a==='backup'){backupModal();return}
   if(a==='goalset'){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3 style="margin-top:0">Ціль на день</h3><p class="mu sm">Скільки відповідей на питання за день. До фізики ${cdParts(SUBJ.f.exam)?cdParts(SUBJ.f.exam).d:0} дн — радимо 40–60.</p><div class="seg">${[20,40,60,80].map(k=>`<button class="${S.goal===k?'on':''}" data-a="goal" data-x="${k}">${k}</button>`).join('')}</div><button class="btn2" data-a="mclose">Закрити</button></div>`;document.body.appendChild(m);return}
